@@ -1,0 +1,38 @@
+\begin{tikzpicture}[>=latex',line join=bevel,every path/.style={line width=2pt}]
+%%
+
+  \node (edge_weight) at (2,12) [draw,rectangle,rounded corners,line width=1pt] {$w_{uv}$};
+  \node (x) at (0,12) [draw,rectangle,rounded corners,line width=1pt] {$x^{\mathrm{SP}}$};
+  
+\node (convs*0*agg_mlp*lins*0*58) at (0,10.5) [draw,rectangle,rounded corners,line width=1pt,fill=aggcolor] {$f_{\Agg}^{(0;0;58)}$};
+  \node (convs*0*agg_mlp*lins*1*17) at (0,9) [draw,rectangle,rounded corners,line width=1pt,fill=aggcolor] {$f_{\Agg}^{(0;1;17)}$};
+  \node (convs*0*up_mlp*lins*0*14) at (0,7.5) [draw,rectangle,rounded corners,line width=1pt,fill=upcolor] {$f_{\Up}^{(0;0;14)}$};
+  \node (convs*0*up_mlp*lins*1*2) at (0,6) [draw,rectangle,rounded corners,line width=1pt,fill=upcolor] {$f_{\Up}^{(0;1;2)}$};
+  \node (convs*1*agg_mlp*lins*0*5) at (0,4.5) [draw,rectangle,rounded corners,line width=1pt,fill=aggcolor] {$f_{\Agg}^{(1;0;5)}$};
+  \node (convs*1*agg_mlp*lins*1*55) at (0,3) [draw,rectangle,rounded corners,line width=1pt,fill=aggcolor] {$f_{\Agg}^{(0;1;55)}$};
+  \node (convs*1*up_mlp*lins*0*5) at (0,1.5) [draw,rectangle,rounded corners,line width=1pt,fill=upcolor] {$f_{\Up}^{(0;1;5)}$};
+    
+  \node (output) at (0,0) [draw,rectangle,rounded corners,line width=1pt] {$\hat{y}^{\mathrm{SP}}$};
+  
+  \definecolor{strokecolor}{rgb}{0.89,0.42,0.33};
+  \draw [strokecolor,->] (convs*0*agg_mlp*lins*0*58) -- (convs*0*agg_mlp*lins*1*17);
+  \definecolor{strokecolor}{rgb}{0.89,0.42,0.33};
+  \draw [strokecolor,->] (convs*0*agg_mlp*lins*1*17) -- (convs*0*up_mlp*lins*0*14);
+  \definecolor{strokecolor}{rgb}{0.71,0.02,0.15};
+  \draw [strokecolor,->] (convs*1*agg_mlp*lins*1*55) --  (convs*1*up_mlp*lins*0*5);
+  \definecolor{strokecolor}{rgb}{0.71,0.02,0.15};
+  \draw [strokecolor,->] (convs*1*up_mlp*lins*0*5) -- (output);
+  \definecolor{strokecolor}{rgb}{0.89,0.42,0.33};
+  \draw [strokecolor,->] (convs*0*up_mlp*lins*1*2) -- (convs*1*agg_mlp*lins*0*5);
+  \definecolor{strokecolor}{rgb}{0.71,0.02,0.15};
+  \draw [strokecolor,->] (convs*1*agg_mlp*lins*0*5) -- (convs*1*agg_mlp*lins*1*55);
+  \definecolor{strokecolor}{rgb}{0.89,0.42,0.33};
+  \draw [strokecolor,->] (convs*0*up_mlp*lins*0*14) -- (convs*0*up_mlp*lins*1*2);
+  \definecolor{strokecolor}{rgb}{0.97,0.71,0.59};
+  \draw [strokecolor,->] (edge_weight) -- (convs*0*agg_mlp*lins*0*58);
+  \definecolor{strokecolor}{rgb}{0.96,0.75,0.64};
+  \draw [strokecolor,->] (edge_weight) ..controls (2,6).. (convs*1*agg_mlp*lins*0*5);
+  \definecolor{strokecolor}{rgb}{0.97,0.71,0.59};
+  \draw [strokecolor,->] (x) -- (convs*0*agg_mlp*lins*0*58);
+%
+\end{tikzpicture}

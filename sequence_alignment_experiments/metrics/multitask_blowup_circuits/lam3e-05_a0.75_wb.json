@@ -1,0 +1,45 @@
+{
+ "config": "lam3e-05_a0.75_wb",
+ "checkpoint": "lam3e-05_a0.75_wb_decay",
+ "tasks": {
+  "lcs": {
+   "bound": 18.0,
+   "test_mse_0_99": 0.09841918478202508,
+   "scoring": [],
+   "heldout": [],
+   "worst_scoring": 4.114255905151367,
+   "worst_heldout": 4.312797546386719
+  },
+  "sw": {
+   "bound": 49.0,
+   "test_mse_0_99": 0.2988222820626196,
+   "scoring": [],
+   "heldout": [],
+   "worst_scoring": 14.58475112915039,
+   "worst_heldout": 9.434511184692383
+  },
+  "nw": {
+   "bound": 60.0,
+   "test_mse_0_99": 12.447095829251682,
+   "scoring": [
+    17
+   ],
+   "heldout": [
+    127
+   ],
+   "worst_scoring": 630.2728881835938,
+   "worst_heldout": 85.426513671875
+  }
+ },
+ "cases": [
+  "nw"
+ ],
+ "contrast_cases": [
+  "nw"
+ ],
+ "id_scores": {
+  "weight_grad_nw": "computed",
+  "EAP_nw": "computed",
+  "EAP-IG_nw": "computed"
+ }
+}

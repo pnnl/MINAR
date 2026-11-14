@@ -1,0 +1,31 @@
+{
+ "run": "parallel_separate_mean_eta1e-3_wd1.0_lr3e-4",
+ "seed": 4,
+ "eta": 0.001,
+ "beta": 25.0,
+ "epoch": 18200,
+ "learned_bfs": true,
+ "n_candidates": 201,
+ "n_full_train_acc": 66,
+ "train": {
+  "epoch": 18200,
+  "train_mse": 0.005177429411560297,
+  "train_bce": 0.0002425705606583506,
+  "L1": 132.05503845214844,
+  "L0": 766,
+  "train_acc": 1.0,
+  "objective": 0.1432967318801675
+ },
+ "final_train": {
+  "epoch": "final",
+  "train_mse": 0.006610862910747528,
+  "train_bce": 0.0020775787997990847,
+  "L1": 391.0028991699219,
+  "L0": 6035,
+  "train_acc": 1.0,
+  "objective": 0.4495532320756465
+ },
+ "test_sp": 0.049819320917016685,
+ "test_acc": 1.0,
+ "test_acc_disagree": 1.0
+}

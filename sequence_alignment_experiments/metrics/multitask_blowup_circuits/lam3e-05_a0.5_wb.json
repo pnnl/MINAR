@@ -1,0 +1,71 @@
+{
+ "config": "lam3e-05_a0.5_wb",
+ "checkpoint": "lam3e-05_a0.5_wb_decay",
+ "tasks": {
+  "lcs": {
+   "bound": 18.0,
+   "test_mse_0_99": 234.9141221803358,
+   "scoring": [
+    0,
+    8,
+    12,
+    20,
+    24,
+    29,
+    30,
+    31,
+    33,
+    45,
+    61,
+    66,
+    69,
+    70,
+    79,
+    82,
+    88
+   ],
+   "heldout": [
+    103,
+    105,
+    108,
+    127,
+    129,
+    149,
+    159,
+    161,
+    163,
+    164,
+    173
+   ],
+   "worst_scoring": 2003.212646484375,
+   "worst_heldout": 370.8829345703125
+  },
+  "sw": {
+   "bound": 49.0,
+   "test_mse_0_99": 0.06496863406435174,
+   "scoring": [],
+   "heldout": [],
+   "worst_scoring": 5.546199798583984,
+   "worst_heldout": 4.622343063354492
+  },
+  "nw": {
+   "bound": 60.0,
+   "test_mse_0_99": 0.04594441877679223,
+   "scoring": [],
+   "heldout": [],
+   "worst_scoring": 3.1003456115722656,
+   "worst_heldout": 2.9243621826171875
+  }
+ },
+ "cases": [
+  "lcs"
+ ],
+ "contrast_cases": [
+  "lcs"
+ ],
+ "id_scores": {
+  "weight_grad_lcs": "scored\\multitask_lam3e-05_a0.5_wb_decay_seed0_zero.pt",
+  "EAP_lcs": "scored\\multitask_lam3e-05_a0.5_wb_decay_seed0_zero.pt",
+  "EAP-IG_lcs": "scored\\multitask_lam3e-05_a0.5_wb_decay_seed0_zero.pt"
+ }
+}

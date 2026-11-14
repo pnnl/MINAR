@@ -1,0 +1,2067 @@
+[
+ {
+  "seed": 0,
+  "method": "weight",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.0578258913385885,
+  "circuit_loss": 0.05453957134775793,
+  "circuit_mse": 1.5514911321232908e-05,
+  "ablated_loss": 21870.68395646001,
+  "ablated_mse": 0.0015029633716559783,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.58",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.14",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.5",
+    "convs.1.agg_mlp.lins.1.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.55",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.5",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.58"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.58"
+   ]
+  ],
+  "spine_edges_in_circuit": 8,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05453957134775793
+ },
+ {
+  "seed": 0,
+  "method": "weight_grad",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.0578258913385885,
+  "circuit_loss": 1725.8542356838618,
+  "circuit_mse": 0.0014834445966006567,
+  "ablated_loss": 21870.69304306673,
+  "ablated_mse": 0.0015029633716559783,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.58",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.14",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.5",
+    "convs.1.agg_mlp.lins.1.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.55",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.5",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.58"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.14"
+   ]
+  ],
+  "spine_edges_in_circuit": 8,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.057830195284769875
+ },
+ {
+  "seed": 0,
+  "method": "EAP",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.0578258913385885,
+  "circuit_loss": 0.05453957134775793,
+  "circuit_mse": 1.5514911321232908e-05,
+  "ablated_loss": 21870.68395646001,
+  "ablated_mse": 0.0015029633716559783,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.58",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.14",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.5",
+    "convs.1.agg_mlp.lins.1.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.55",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.5",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.58"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.58"
+   ]
+  ],
+  "spine_edges_in_circuit": 8,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05453957134775793
+ },
+ {
+  "seed": 0,
+  "method": "EAP-IG",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.0578258913385885,
+  "circuit_loss": 0.05453957134775793,
+  "circuit_mse": 1.5514911321232908e-05,
+  "ablated_loss": 21870.68395646001,
+  "ablated_mse": 0.0015029633716559783,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.58",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.14",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.5",
+    "convs.1.agg_mlp.lins.1.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.55",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.5",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.58"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.58"
+   ]
+  ],
+  "spine_edges_in_circuit": 8,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05453957134775793
+ },
+ {
+  "seed": 0,
+  "method": "weight_grad-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.0578258913385885,
+  "circuit_loss": 1725.8542356838618,
+  "circuit_mse": 0.0014834445966006567,
+  "ablated_loss": 21870.69304306673,
+  "ablated_mse": 0.0015029633716559783,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.58",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.14",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.5",
+    "convs.1.agg_mlp.lins.1.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.55",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.5",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.58"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.14"
+   ]
+  ],
+  "spine_edges_in_circuit": 8,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.057830195284769875
+ },
+ {
+  "seed": 0,
+  "method": "EAP-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.0578258913385885,
+  "circuit_loss": 0.05453957134775793,
+  "circuit_mse": 1.5514911321232908e-05,
+  "ablated_loss": 21870.68395646001,
+  "ablated_mse": 0.0015029633716559783,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.58",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.14",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.5",
+    "convs.1.agg_mlp.lins.1.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.55",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.5",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.58"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.58"
+   ]
+  ],
+  "spine_edges_in_circuit": 8,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05453957134775793
+ },
+ {
+  "seed": 0,
+  "method": "EAP-IG-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.0578258913385885,
+  "circuit_loss": 0.05453957134775793,
+  "circuit_mse": 1.5514911321232908e-05,
+  "ablated_loss": 21870.68395646001,
+  "ablated_mse": 0.0015029633716559783,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.58",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.14",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.5",
+    "convs.1.agg_mlp.lins.1.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.55",
+    "convs.1.up_mlp.lins.0.5"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.5",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.58"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.5"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.58"
+   ]
+  ],
+  "spine_edges_in_circuit": 8,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05453957134775793
+ },
+ {
+  "seed": 1,
+  "method": "weight",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05773442814940251,
+  "circuit_loss": 0.05431621676082584,
+  "circuit_mse": 1.5494175223564006e-05,
+  "ablated_loss": 698917.9941315665,
+  "ablated_mse": 0.001502858661555928,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.12",
+    "convs.0.agg_mlp.lins.1.38"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.38",
+    "convs.0.up_mlp.lins.0.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.3",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.55",
+    "convs.1.agg_mlp.lins.1.52"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.52",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.35",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.12"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.12"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05431621676082584
+ },
+ {
+  "seed": 1,
+  "method": "weight_grad",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05773442814940251,
+  "circuit_loss": 688.2433506862282,
+  "circuit_mse": 0.0014838779700406062,
+  "ablated_loss": 698914.6502602934,
+  "ablated_mse": 0.001502858661555928,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.12",
+    "convs.0.agg_mlp.lins.1.38"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.38",
+    "convs.0.up_mlp.lins.0.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.3",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.55",
+    "convs.1.agg_mlp.lins.1.52"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.52",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.35",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.12"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.3"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.05773179378771297
+ },
+ {
+  "seed": 1,
+  "method": "EAP",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05773442814940251,
+  "circuit_loss": 0.05431621676082584,
+  "circuit_mse": 1.5494175223564006e-05,
+  "ablated_loss": 698917.9941315665,
+  "ablated_mse": 0.001502858661555928,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.12",
+    "convs.0.agg_mlp.lins.1.38"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.38",
+    "convs.0.up_mlp.lins.0.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.3",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.55",
+    "convs.1.agg_mlp.lins.1.52"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.52",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.35",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.12"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.12"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05431621676082584
+ },
+ {
+  "seed": 1,
+  "method": "EAP-IG",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05773442814940251,
+  "circuit_loss": 0.05431621676082584,
+  "circuit_mse": 1.5494175223564006e-05,
+  "ablated_loss": 698917.9941315665,
+  "ablated_mse": 0.001502858661555928,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.12",
+    "convs.0.agg_mlp.lins.1.38"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.38",
+    "convs.0.up_mlp.lins.0.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.3",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.55",
+    "convs.1.agg_mlp.lins.1.52"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.52",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.35",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.12"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.12"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05431621676082584
+ },
+ {
+  "seed": 1,
+  "method": "weight_grad-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05773442814940251,
+  "circuit_loss": 688.2433506862282,
+  "circuit_mse": 0.0014838779700406062,
+  "ablated_loss": 698914.6502602934,
+  "ablated_mse": 0.001502858661555928,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.12",
+    "convs.0.agg_mlp.lins.1.38"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.38",
+    "convs.0.up_mlp.lins.0.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.3",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.55",
+    "convs.1.agg_mlp.lins.1.52"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.52",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.35",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.12"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.3"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.05773179378771297
+ },
+ {
+  "seed": 1,
+  "method": "EAP-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05773442814940251,
+  "circuit_loss": 0.05431621676082584,
+  "circuit_mse": 1.5494175223564006e-05,
+  "ablated_loss": 698917.9941315665,
+  "ablated_mse": 0.001502858661555928,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.12",
+    "convs.0.agg_mlp.lins.1.38"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.38",
+    "convs.0.up_mlp.lins.0.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.3",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.55",
+    "convs.1.agg_mlp.lins.1.52"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.52",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.35",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.12"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.12"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05431621676082584
+ },
+ {
+  "seed": 1,
+  "method": "EAP-IG-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05773442814940251,
+  "circuit_loss": 0.05431621676082584,
+  "circuit_mse": 1.5494175223564006e-05,
+  "ablated_loss": 698917.9941315665,
+  "ablated_mse": 0.001502858661555928,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.12",
+    "convs.0.agg_mlp.lins.1.38"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.38",
+    "convs.0.up_mlp.lins.0.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.3",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.55",
+    "convs.1.agg_mlp.lins.1.52"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.52",
+    "convs.1.up_mlp.lins.0.35"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.35",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.12"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.55"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.12"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05431621676082584
+ },
+ {
+  "seed": 2,
+  "method": "weight",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05785130484094001,
+  "circuit_loss": 0.053996580875828204,
+  "circuit_mse": 1.5554689593750664e-05,
+  "ablated_loss": 35846.65139611926,
+  "ablated_mse": 0.0015028000780602964,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.63",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.63"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.63",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.31",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.48",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.63"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.63"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.053996580875828204
+ },
+ {
+  "seed": 2,
+  "method": "weight_grad",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05785130484094001,
+  "circuit_loss": 805.6715570279224,
+  "circuit_mse": 0.0014833474689561273,
+  "ablated_loss": 35846.67259820161,
+  "ablated_mse": 0.0015028000780602964,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.63",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.63"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.63",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.31",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.48",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.63"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.63"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.05784259296061583
+ },
+ {
+  "seed": 2,
+  "method": "EAP",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05785130484094001,
+  "circuit_loss": 0.053996580875828204,
+  "circuit_mse": 1.5554689593750664e-05,
+  "ablated_loss": 35846.65139611926,
+  "ablated_mse": 0.0015028000780602964,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.63",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.63"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.63",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.31",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.48",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.63"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.63"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.053996580875828204
+ },
+ {
+  "seed": 2,
+  "method": "EAP-IG",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05785130484094001,
+  "circuit_loss": 0.053996580875828204,
+  "circuit_mse": 1.5554689593750664e-05,
+  "ablated_loss": 35846.65139611926,
+  "ablated_mse": 0.0015028000780602964,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.63",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.63"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.63",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.31",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.48",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.63"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.63"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.053996580875828204
+ },
+ {
+  "seed": 2,
+  "method": "weight_grad-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05785130484094001,
+  "circuit_loss": 805.6715570279224,
+  "circuit_mse": 0.0014833474689561273,
+  "ablated_loss": 35846.67259820161,
+  "ablated_mse": 0.0015028000780602964,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.63",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.63"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.63",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.31",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.48",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.63"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.63"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.05784259296061583
+ },
+ {
+  "seed": 2,
+  "method": "EAP-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05785130484094001,
+  "circuit_loss": 0.053996580875828204,
+  "circuit_mse": 1.5554689593750664e-05,
+  "ablated_loss": 35846.65139611926,
+  "ablated_mse": 0.0015028000780602964,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.63",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.63"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.63",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.31",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.48",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.63"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.63"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.053996580875828204
+ },
+ {
+  "seed": 2,
+  "method": "EAP-IG-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05785130484094001,
+  "circuit_loss": 0.053996580875828204,
+  "circuit_mse": 1.5554689593750664e-05,
+  "ablated_loss": 35846.65139611926,
+  "ablated_mse": 0.0015028000780602964,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.63",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.63"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.63",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.31",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.48"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.48",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.63"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.31"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.63"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.053996580875828204
+ },
+ {
+  "seed": 3,
+  "method": "weight",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05686810444273545,
+  "circuit_loss": 0.05434963733620741,
+  "circuit_mse": 1.552382663026332e-05,
+  "ablated_loss": 71579.84742072882,
+  "ablated_mse": 0.0015028929631404273,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.55",
+    "convs.0.agg_mlp.lins.1.15"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.15",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.41",
+    "convs.1.agg_mlp.lins.1.23"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.23",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.50",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.55"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.55"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05434963733620741
+ },
+ {
+  "seed": 3,
+  "method": "weight_grad",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05686810444273545,
+  "circuit_loss": 1234.5670610506388,
+  "circuit_mse": 0.0014856560558602532,
+  "ablated_loss": 71579.85953620444,
+  "ablated_mse": 0.0015028929631404273,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.55",
+    "convs.0.agg_mlp.lins.1.15"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.15",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.41",
+    "convs.1.agg_mlp.lins.1.23"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.23",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.50",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.55"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.51"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.056873731346870564
+ },
+ {
+  "seed": 3,
+  "method": "EAP",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05686810444273545,
+  "circuit_loss": 0.05434963733620741,
+  "circuit_mse": 1.552382663026332e-05,
+  "ablated_loss": 71579.84742072882,
+  "ablated_mse": 0.0015028929631404273,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.55",
+    "convs.0.agg_mlp.lins.1.15"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.15",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.41",
+    "convs.1.agg_mlp.lins.1.23"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.23",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.50",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.55"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.55"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05434963733620741
+ },
+ {
+  "seed": 3,
+  "method": "EAP-IG",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05686810444273545,
+  "circuit_loss": 0.05434963733620741,
+  "circuit_mse": 1.552382663026332e-05,
+  "ablated_loss": 71579.84742072882,
+  "ablated_mse": 0.0015028929631404273,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.55",
+    "convs.0.agg_mlp.lins.1.15"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.15",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.41",
+    "convs.1.agg_mlp.lins.1.23"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.23",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.50",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.55"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.55"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05434963733620741
+ },
+ {
+  "seed": 3,
+  "method": "weight_grad-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05686810444273545,
+  "circuit_loss": 1234.5670610506388,
+  "circuit_mse": 0.0014856560558602532,
+  "ablated_loss": 71579.85953620444,
+  "ablated_mse": 0.0015028929631404273,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.55",
+    "convs.0.agg_mlp.lins.1.15"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.15",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.41",
+    "convs.1.agg_mlp.lins.1.23"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.23",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.50",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.55"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.51"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.056873731346870564
+ },
+ {
+  "seed": 3,
+  "method": "EAP-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05686810444273545,
+  "circuit_loss": 0.05434963733620741,
+  "circuit_mse": 1.552382663026332e-05,
+  "ablated_loss": 71579.84742072882,
+  "ablated_mse": 0.0015028929631404273,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.55",
+    "convs.0.agg_mlp.lins.1.15"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.15",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.41",
+    "convs.1.agg_mlp.lins.1.23"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.23",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.50",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.55"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.55"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05434963733620741
+ },
+ {
+  "seed": 3,
+  "method": "EAP-IG-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05686810444273545,
+  "circuit_loss": 0.05434963733620741,
+  "circuit_mse": 1.552382663026332e-05,
+  "ablated_loss": 71579.84742072882,
+  "ablated_mse": 0.0015028929631404273,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.55",
+    "convs.0.agg_mlp.lins.1.15"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.15",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.41",
+    "convs.1.agg_mlp.lins.1.23"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.23",
+    "convs.1.up_mlp.lins.0.50"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.50",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.55"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.41"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.55"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05434963733620741
+ },
+ {
+  "seed": 4,
+  "method": "weight",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05890529215533306,
+  "circuit_loss": 0.05423327480736808,
+  "circuit_mse": 1.5525290653483315e-05,
+  "ablated_loss": 21196.03369616659,
+  "ablated_mse": 0.001502966621279773,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.55",
+    "convs.0.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.26",
+    "convs.1.agg_mlp.lins.1.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.11",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.55",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05423327480736808
+ },
+ {
+  "seed": 4,
+  "method": "weight_grad",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05890529215533306,
+  "circuit_loss": 711.2364410790345,
+  "circuit_mse": 0.001482705487722026,
+  "ablated_loss": 21196.023095125413,
+  "ablated_mse": 0.001502966621279773,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.55",
+    "convs.0.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.26",
+    "convs.1.agg_mlp.lins.1.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.11",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.55",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.55"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.05890569077585187
+ },
+ {
+  "seed": 4,
+  "method": "EAP",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05890529215533306,
+  "circuit_loss": 0.05423327480736808,
+  "circuit_mse": 1.5525290653483315e-05,
+  "ablated_loss": 21196.03369616659,
+  "ablated_mse": 0.001502966621279773,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.55",
+    "convs.0.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.26",
+    "convs.1.agg_mlp.lins.1.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.11",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.55",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05423327480736808
+ },
+ {
+  "seed": 4,
+  "method": "EAP-IG",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05890529215533306,
+  "circuit_loss": 0.05423327480736808,
+  "circuit_mse": 1.5525290653483315e-05,
+  "ablated_loss": 21196.03369616659,
+  "ablated_mse": 0.001502966621279773,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.55",
+    "convs.0.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.26",
+    "convs.1.agg_mlp.lins.1.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.11",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.55",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05423327480736808
+ },
+ {
+  "seed": 4,
+  "method": "weight_grad-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05890529215533306,
+  "circuit_loss": 711.2364410790345,
+  "circuit_mse": 0.001482705487722026,
+  "ablated_loss": 21196.023095125413,
+  "ablated_mse": 0.001502966621279773,
+  "jaccard_published": 0.6666666666666666,
+  "same_as_published": false,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.55",
+    "convs.0.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.26",
+    "convs.1.agg_mlp.lins.1.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.11",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.55",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "input_self",
+    "convs.0.up_mlp.lins.0.55"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 12,
+  "sufficient_edges": 12,
+  "sufficient_loss": 0.05890569077585187
+ },
+ {
+  "seed": 4,
+  "method": "EAP-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05890529215533306,
+  "circuit_loss": 0.05423327480736808,
+  "circuit_mse": 1.5525290653483315e-05,
+  "ablated_loss": 21196.03369616659,
+  "ablated_mse": 0.001502966621279773,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.55",
+    "convs.0.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.26",
+    "convs.1.agg_mlp.lins.1.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.11",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.55",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05423327480736808
+ },
+ {
+  "seed": 4,
+  "method": "EAP-IG-lib",
+  "K": 10,
+  "edges": 10,
+  "model_loss": 0.05890529215533306,
+  "circuit_loss": 0.05423327480736808,
+  "circuit_mse": 1.5525290653483315e-05,
+  "ablated_loss": 21196.03369616659,
+  "ablated_mse": 0.001502966621279773,
+  "jaccard_published": 1.0,
+  "same_as_published": true,
+  "circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.17"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.17",
+    "convs.0.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.55",
+    "convs.0.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.0",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.26",
+    "convs.1.agg_mlp.lins.1.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.11",
+    "convs.1.up_mlp.lins.0.55"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.55",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.26"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ],
+  "spine_edges_in_circuit": null,
+  "sufficient_K": 10,
+  "sufficient_edges": 10,
+  "sufficient_loss": 0.05423327480736808
+ }
+]

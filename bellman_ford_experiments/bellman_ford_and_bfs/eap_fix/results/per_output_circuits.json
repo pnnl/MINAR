@@ -1,0 +1,3190 @@
+[
+ {
+  "seed": 0,
+  "method": "weight",
+  "model_sp": 0.05193707041417712,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 0,
+   "method": "weight",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.04989968627987459,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 0,
+   "method": "weight",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 57915.0326549929,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.04989968627987459,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 58038.16829152863,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.30",
+    "convs.0.agg_mlp.lins.1.27"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.27",
+    "convs.0.up_mlp.lins.0.8"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.8",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.11",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.30"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.30"
+   ]
+  ]
+ },
+ {
+  "seed": 0,
+  "method": "weight_grad",
+  "model_sp": 0.05193707041417712,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 0,
+   "method": "weight_grad",
+   "output": "sp",
+   "K": 15,
+   "edges": 15,
+   "circuit_sp": 0.05204104682138843,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 0,
+   "method": "weight_grad",
+   "output": "bfs",
+   "K": 16,
+   "edges": 16,
+   "circuit_sp": 57915.0326549929,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": true
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 18,
+  "union_sp": 0.05193371969097551,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 58038.16829152863,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": true,
+   "bfs_reads_x_bfs": true,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": true,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.6111111111111112,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.30",
+    "convs.0.agg_mlp.lins.1.27"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.27",
+    "convs.0.up_mlp.lins.0.8"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.8",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.11",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.14",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.14",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.30"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.30"
+   ],
+   [
+    "input.1",
+    "convs.0.agg_mlp.lins.0.30"
+   ],
+   [
+    "input_self.0",
+    "convs.0.up_mlp.lins.0.8"
+   ]
+  ]
+ },
+ {
+  "seed": 0,
+  "method": "EAP",
+  "model_sp": 0.05193707041417712,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 0,
+   "method": "EAP",
+   "output": "sp",
+   "K": 13,
+   "edges": 13,
+   "circuit_sp": 0.050500205202910556,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 0,
+   "method": "EAP",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 57915.0326549929,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 15,
+  "union_sp": 0.050500205202910556,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 58038.16829152863,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.7333333333333333,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.30",
+    "convs.0.agg_mlp.lins.1.27"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.27",
+    "convs.0.up_mlp.lins.0.8"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.8",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.11",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.14",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.14",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.30"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.30"
+   ]
+  ]
+ },
+ {
+  "seed": 0,
+  "method": "EAP-IG",
+  "model_sp": 0.05193707041417712,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 0,
+   "method": "EAP-IG",
+   "output": "sp",
+   "K": 13,
+   "edges": 13,
+   "circuit_sp": 0.050500205202910556,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 0,
+   "method": "EAP-IG",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 57915.0326549929,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 15,
+  "union_sp": 0.050500205202910556,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 58038.16829152863,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.7333333333333333,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.30",
+    "convs.0.agg_mlp.lins.1.27"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.27",
+    "convs.0.up_mlp.lins.0.8"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.8",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.up_mlp.lins.0.14"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.11",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.14",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.14",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.30"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.30"
+   ]
+  ]
+ },
+ {
+  "seed": 0,
+  "method": "EAP-lib",
+  "model_sp": 0.05193707041417712,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 0,
+   "method": "EAP-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.04989968627987459,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 0,
+   "method": "EAP-lib",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 57915.0326549929,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.04989968627987459,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 58038.16829152863,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.30",
+    "convs.0.agg_mlp.lins.1.27"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.27",
+    "convs.0.up_mlp.lins.0.8"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.8",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.11",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.30"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.30"
+   ]
+  ]
+ },
+ {
+  "seed": 0,
+  "method": "EAP-IG-lib",
+  "model_sp": 0.05193707041417712,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 0,
+   "method": "EAP-IG-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.04989968627987459,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 0,
+   "method": "EAP-IG-lib",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 57915.0326549929,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.04989968627987459,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 58038.16829152863,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.30",
+    "convs.0.agg_mlp.lins.1.27"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.27",
+    "convs.0.up_mlp.lins.0.8"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.8",
+    "convs.0.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.1",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.11",
+    "convs.1.agg_mlp.lins.1.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.42",
+    "convs.1.up_mlp.lins.0.58"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.58",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.30"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.11"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.30"
+   ]
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "weight",
+  "model_sp": 0.060432696218350686,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 1,
+   "method": "weight",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.05331240941493138,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 1,
+   "method": "weight",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 36205.4724088973,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.05331240941493138,
+  "union_acc": 0.9832367897033691,
+  "union_acc_disagree": null,
+  "ablated_sp": 36308.572077614765,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.35"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.35",
+    "convs.0.up_mlp.lins.0.56"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.56",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.62",
+    "convs.1.agg_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.30"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "weight_grad",
+  "model_sp": 0.060432696218350686,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 1,
+   "method": "weight_grad",
+   "output": "sp",
+   "K": 13,
+   "edges": 12,
+   "circuit_sp": 0.06029161921734501,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 1,
+   "method": "weight_grad",
+   "output": "bfs",
+   "K": 17,
+   "edges": 17,
+   "circuit_sp": 36205.4724088973,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": true
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 18,
+  "union_sp": 0.06039289193755916,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 36308.572077614765,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": true,
+   "bfs_reads_x_bfs": true,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": true,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.6111111111111112,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.35"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.35",
+    "convs.0.up_mlp.lins.0.56"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.56",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.30"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.32"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.62",
+    "convs.1.agg_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.30"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.32"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.32",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "input.1",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "input_self.0",
+    "convs.0.up_mlp.lins.0.56"
+   ],
+   [
+    "input_self.1",
+    "convs.0.up_mlp.lins.0.56"
+   ]
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "EAP",
+  "model_sp": 0.060432696218350686,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 1,
+   "method": "EAP",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.05331240941493138,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 1,
+   "method": "EAP",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 36205.4724088973,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 13,
+  "union_sp": 0.05331240941493138,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 36308.572077614765,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.8461538461538461,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.35"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.35",
+    "convs.0.up_mlp.lins.0.56"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.56",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.32"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.62",
+    "convs.1.agg_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.30"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.32",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "EAP-IG",
+  "model_sp": 0.060432696218350686,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 1,
+   "method": "EAP-IG",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.05331240941493138,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 1,
+   "method": "EAP-IG",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 36205.4724088973,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 13,
+  "union_sp": 0.05331240941493138,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 36308.572077614765,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.8461538461538461,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.35"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.35",
+    "convs.0.up_mlp.lins.0.56"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.56",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.32"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.62",
+    "convs.1.agg_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.30"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.32",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "EAP-lib",
+  "model_sp": 0.060432696218350686,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 1,
+   "method": "EAP-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.05331240941493138,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 1,
+   "method": "EAP-lib",
+   "output": "bfs",
+   "K": 13,
+   "edges": 13,
+   "circuit_sp": 36205.4724088973,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 15,
+  "union_sp": 0.05284145371472728,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 36308.572077614765,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.7333333333333333,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.35"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.35",
+    "convs.0.up_mlp.lins.0.56"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.56",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.30"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.up_mlp.lins.0.32"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.62",
+    "convs.1.agg_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.30"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.32"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.32",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ]
+ },
+ {
+  "seed": 1,
+  "method": "EAP-IG-lib",
+  "model_sp": 0.060432696218350686,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 1,
+   "method": "EAP-IG-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.05331240941493138,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 1,
+   "method": "EAP-IG-lib",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 36205.4724088973,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.05331240941493138,
+  "union_acc": 0.9832367897033691,
+  "union_acc_disagree": null,
+  "ablated_sp": 36308.572077614765,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.44",
+    "convs.0.agg_mlp.lins.1.35"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.35",
+    "convs.0.up_mlp.lins.0.56"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.56",
+    "convs.0.up_mlp.lins.1.5"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.5",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.62",
+    "convs.1.agg_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.0",
+    "convs.1.up_mlp.lins.0.30"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.30",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.44"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.62"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.44"
+   ]
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "weight",
+  "model_sp": 0.051902731278469595,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 2,
+   "method": "weight",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.050708181125769046,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 2,
+   "method": "weight",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 8853.915380974917,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.050708181125769046,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 8855.683483199242,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.0",
+    "convs.0.agg_mlp.lins.1.19"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.19",
+    "convs.0.up_mlp.lins.0.52"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.52",
+    "convs.0.up_mlp.lins.1.4"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.17",
+    "convs.1.agg_mlp.lins.1.2"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.0"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.0"
+   ]
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "weight_grad",
+  "model_sp": 0.051902731278469595,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 2,
+   "method": "weight_grad",
+   "output": "sp",
+   "K": 16,
+   "edges": 16,
+   "circuit_sp": 0.05189761275992369,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": true
+  },
+  "bfs_circuit": {
+   "seed": 2,
+   "method": "weight_grad",
+   "output": "bfs",
+   "K": 16,
+   "edges": 16,
+   "circuit_sp": 8853.915380974917,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": true
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 18,
+  "union_sp": 0.05189761275992369,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 8855.683483199242,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": true,
+   "bfs_reads_x_bfs": true,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": true,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.6111111111111112,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.0",
+    "convs.0.agg_mlp.lins.1.19"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.19",
+    "convs.0.up_mlp.lins.0.52"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.52",
+    "convs.0.up_mlp.lins.1.4"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.up_mlp.lins.0.61"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.17",
+    "convs.1.agg_mlp.lins.1.2"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.61"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.61",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.61",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.0"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.0"
+   ],
+   [
+    "input.1",
+    "convs.0.agg_mlp.lins.0.0"
+   ],
+   [
+    "input_self.0",
+    "convs.0.up_mlp.lins.0.52"
+   ]
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "EAP",
+  "model_sp": 0.051902731278469595,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 2,
+   "method": "EAP",
+   "output": "sp",
+   "K": 13,
+   "edges": 13,
+   "circuit_sp": 0.05067445436361216,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 2,
+   "method": "EAP",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 8853.915380974917,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 15,
+  "union_sp": 0.05067445436361216,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 8855.683483199242,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.7333333333333333,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.0",
+    "convs.0.agg_mlp.lins.1.19"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.19",
+    "convs.0.up_mlp.lins.0.52"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.52",
+    "convs.0.up_mlp.lins.1.4"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.up_mlp.lins.0.61"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.17",
+    "convs.1.agg_mlp.lins.1.2"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.61",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.61",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.0"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.0"
+   ]
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "EAP-IG",
+  "model_sp": 0.051902731278469595,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 2,
+   "method": "EAP-IG",
+   "output": "sp",
+   "K": 13,
+   "edges": 13,
+   "circuit_sp": 0.05067445436361216,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 2,
+   "method": "EAP-IG",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 8853.915380974917,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 15,
+  "union_sp": 0.05067445436361216,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 8855.683483199242,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.7333333333333333,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.0",
+    "convs.0.agg_mlp.lins.1.19"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.19",
+    "convs.0.up_mlp.lins.0.52"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.52",
+    "convs.0.up_mlp.lins.1.4"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.up_mlp.lins.0.61"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.17",
+    "convs.1.agg_mlp.lins.1.2"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.61",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.61",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.0"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.0"
+   ]
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "EAP-lib",
+  "model_sp": 0.051902731278469595,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 2,
+   "method": "EAP-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.050708181125769046,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 2,
+   "method": "EAP-lib",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 8853.915380974917,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.050708181125769046,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 8855.683483199242,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.0",
+    "convs.0.agg_mlp.lins.1.19"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.19",
+    "convs.0.up_mlp.lins.0.52"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.52",
+    "convs.0.up_mlp.lins.1.4"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.17",
+    "convs.1.agg_mlp.lins.1.2"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.0"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.0"
+   ]
+  ]
+ },
+ {
+  "seed": 2,
+  "method": "EAP-IG-lib",
+  "model_sp": 0.051902731278469595,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 2,
+   "method": "EAP-IG-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.050708181125769046,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 2,
+   "method": "EAP-IG-lib",
+   "output": "bfs",
+   "K": 9,
+   "edges": 9,
+   "circuit_sp": 8853.915380974917,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.050708181125769046,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 8855.683483199242,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.0",
+    "convs.0.agg_mlp.lins.1.19"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.19",
+    "convs.0.up_mlp.lins.0.52"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.52",
+    "convs.0.up_mlp.lins.1.4"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.4",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.17",
+    "convs.1.agg_mlp.lins.1.2"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.42"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.42",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.0"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.17"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.0"
+   ]
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "weight",
+  "model_sp": 0.049919166691315665,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 3,
+   "method": "weight",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.05077320248720717,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 3,
+   "method": "weight",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 17969.58409843824,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.05077320248720717,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 18173.675343114057,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.1",
+    "convs.0.agg_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.1",
+    "convs.0.up_mlp.lins.0.59"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.59",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.38",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.1"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.1"
+   ]
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "weight_grad",
+  "model_sp": 0.049919166691315665,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 3,
+   "method": "weight_grad",
+   "output": "sp",
+   "K": 16,
+   "edges": 16,
+   "circuit_sp": 0.049918779625014786,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": true
+  },
+  "bfs_circuit": {
+   "seed": 3,
+   "method": "weight_grad",
+   "output": "bfs",
+   "K": 16,
+   "edges": 16,
+   "circuit_sp": 17969.58409843824,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": true
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 18,
+  "union_sp": 0.049918779625014786,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 17967.898532891624,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": true,
+   "bfs_reads_x_bfs": true,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": true,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.6111111111111112,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.1",
+    "convs.0.agg_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.1",
+    "convs.0.up_mlp.lins.0.59"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.59",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.19"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.38",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.19"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.19",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.19",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.1"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.1"
+   ],
+   [
+    "input.1",
+    "convs.0.agg_mlp.lins.0.1"
+   ],
+   [
+    "input_self.0",
+    "convs.0.up_mlp.lins.0.59"
+   ]
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "EAP",
+  "model_sp": 0.049919166691315665,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 3,
+   "method": "EAP",
+   "output": "sp",
+   "K": 13,
+   "edges": 13,
+   "circuit_sp": 0.05087445787609442,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 3,
+   "method": "EAP",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 17969.58409843824,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 15,
+  "union_sp": 0.05087445787609442,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 17967.898532891624,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.7333333333333333,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.1",
+    "convs.0.agg_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.1",
+    "convs.0.up_mlp.lins.0.59"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.59",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.19"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.38",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.19",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.19",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.1"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.1"
+   ]
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "EAP-IG",
+  "model_sp": 0.049919166691315665,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 3,
+   "method": "EAP-IG",
+   "output": "sp",
+   "K": 13,
+   "edges": 13,
+   "circuit_sp": 0.05087445787609442,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 3,
+   "method": "EAP-IG",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 17969.58409843824,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 8,
+  "hidden_bfs": 8,
+  "hidden_shared": 8,
+  "union_edges": 15,
+  "union_sp": 0.05087445787609442,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 17967.898532891624,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 8,
+   "hidden_bfs": 8,
+   "hidden_shared": 8
+  },
+  "jaccard_reference": 0.7333333333333333,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.1",
+    "convs.0.agg_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.1",
+    "convs.0.up_mlp.lins.0.59"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.59",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.19"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.38",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.19",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.19",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.1"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.1"
+   ]
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "EAP-lib",
+  "model_sp": 0.049919166691315665,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 3,
+   "method": "EAP-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.05077320248720717,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 3,
+   "method": "EAP-lib",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 17969.58409843824,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.05077320248720717,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 18173.675343114057,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.1",
+    "convs.0.agg_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.1",
+    "convs.0.up_mlp.lins.0.59"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.59",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.38",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.1"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.1"
+   ]
+  ]
+ },
+ {
+  "seed": 3,
+  "method": "EAP-IG-lib",
+  "model_sp": 0.049919166691315665,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 3,
+   "method": "EAP-IG-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.05077320248720717,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 3,
+   "method": "EAP-IG-lib",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 17969.58409843824,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.05077320248720717,
+  "union_acc": 0.9830822944641113,
+  "union_acc_disagree": null,
+  "ablated_sp": 18173.675343114057,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.1",
+    "convs.0.agg_mlp.lins.1.1"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.1",
+    "convs.0.up_mlp.lins.0.59"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.59",
+    "convs.0.up_mlp.lins.1.2"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.2",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.38",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.46"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.46",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.1"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.38"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.1"
+   ]
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "weight",
+  "model_sp": 0.06022837142836015,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 4,
+   "method": "weight",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.054175879229768104,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 4,
+   "method": "weight",
+   "output": "bfs",
+   "K": 8,
+   "edges": 8,
+   "circuit_sp": 25961.762044486513,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 7,
+  "hidden_shared": 7,
+  "union_edges": 11,
+  "union_sp": 0.054175879229768104,
+  "union_acc": 0.9832367897033691,
+  "union_acc_disagree": null,
+  "ablated_sp": 25983.575958353053,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 7,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 1.0,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.56",
+    "convs.0.agg_mlp.lins.1.49"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.49",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.6",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.12"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.56"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.56"
+   ]
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "weight_grad",
+  "model_sp": 0.06022837142836015,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 4,
+   "method": "weight_grad",
+   "output": "sp",
+   "K": 13,
+   "edges": 12,
+   "circuit_sp": 0.060453499587745506,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 4,
+   "method": "weight_grad",
+   "output": "bfs",
+   "K": 17,
+   "edges": 17,
+   "circuit_sp": 25961.762044486513,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": true
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 18,
+  "union_sp": 0.06026547202215452,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 25983.575958353053,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": true,
+   "bfs_reads_x_bfs": true,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": true,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.6111111111111112,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.56",
+    "convs.0.agg_mlp.lins.1.49"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.49",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.up_mlp.lins.0.12"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.up_mlp.lins.0.16"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.6",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.12"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.16"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.16",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.56"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.56"
+   ],
+   [
+    "input.1",
+    "convs.0.agg_mlp.lins.0.56"
+   ],
+   [
+    "input_self.0",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "input_self.1",
+    "convs.0.up_mlp.lins.0.51"
+   ]
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "EAP",
+  "model_sp": 0.06022837142836015,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 4,
+   "method": "EAP",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.054175879229768104,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 4,
+   "method": "EAP",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 25961.762044486513,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 13,
+  "union_sp": 0.054175879229768104,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 25983.575958353053,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.8461538461538461,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.56",
+    "convs.0.agg_mlp.lins.1.49"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.49",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.up_mlp.lins.0.16"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.6",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.12"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.16",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.56"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.56"
+   ]
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "EAP-IG",
+  "model_sp": 0.06022837142836015,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 4,
+   "method": "EAP-IG",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.054175879229768104,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 4,
+   "method": "EAP-IG",
+   "output": "bfs",
+   "K": 12,
+   "edges": 12,
+   "circuit_sp": 25961.762044486513,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 13,
+  "union_sp": 0.054175879229768104,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 25983.575958353053,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.8461538461538461,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.56",
+    "convs.0.agg_mlp.lins.1.49"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.49",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.up_mlp.lins.0.16"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.6",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.12"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.16",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.56"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.56"
+   ]
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "EAP-lib",
+  "model_sp": 0.06022837142836015,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 4,
+   "method": "EAP-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.054175879229768104,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 4,
+   "method": "EAP-lib",
+   "output": "bfs",
+   "K": 13,
+   "edges": 13,
+   "circuit_sp": 25961.762044486513,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 15,
+  "union_sp": 0.053963761119779345,
+  "union_acc": 1.0,
+  "union_acc_disagree": null,
+  "ablated_sp": 25983.575958353053,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": true,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.7333333333333333,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.56",
+    "convs.0.agg_mlp.lins.1.49"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.49",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.up_mlp.lins.0.12"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.up_mlp.lins.0.16"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.6",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.12"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.16"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.16",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.56"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.56"
+   ]
+  ]
+ },
+ {
+  "seed": 4,
+  "method": "EAP-IG-lib",
+  "model_sp": 0.06022837142836015,
+  "model_acc": 1.0,
+  "sp_circuit": {
+   "seed": 4,
+   "method": "EAP-IG-lib",
+   "output": "sp",
+   "K": 10,
+   "edges": 10,
+   "circuit_sp": 0.054175879229768104,
+   "circuit_acc": 0.8161452412605286,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "bfs_circuit": {
+   "seed": 4,
+   "method": "EAP-IG-lib",
+   "output": "bfs",
+   "K": 11,
+   "edges": 11,
+   "circuit_sp": 25961.762044486513,
+   "circuit_acc": 1.0,
+   "circuit_acc_disagree": null,
+   "reads_x_sp": true,
+   "reads_x_bfs": false
+  },
+  "hidden_sp": 7,
+  "hidden_bfs": 8,
+  "hidden_shared": 7,
+  "union_edges": 13,
+  "union_sp": 0.054175879229768104,
+  "union_acc": 0.9832367897033691,
+  "union_acc_disagree": null,
+  "ablated_sp": 25983.575958353053,
+  "ablated_acc": 0.8161452412605286,
+  "union_sufficient": false,
+  "union_indicators": {
+   "uses_x_bfs": false,
+   "bfs_reads_x_bfs": false,
+   "bfs_reads_x_sp": true,
+   "sp_reads_x_bfs": false,
+   "hidden_sp": 7,
+   "hidden_bfs": 8,
+   "hidden_shared": 7
+  },
+  "jaccard_reference": 0.8461538461538461,
+  "union_circuit_edges": [
+   [
+    "convs.0.agg_mlp.lins.0.56",
+    "convs.0.agg_mlp.lins.1.49"
+   ],
+   [
+    "convs.0.agg_mlp.lins.1.49",
+    "convs.0.up_mlp.lins.0.51"
+   ],
+   [
+    "convs.0.up_mlp.lins.0.51",
+    "convs.0.up_mlp.lins.1.3"
+   ],
+   [
+    "convs.0.up_mlp.lins.1.3",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "convs.1.agg_mlp.lins.0.6",
+    "convs.1.agg_mlp.lins.1.54"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.12"
+   ],
+   [
+    "convs.1.agg_mlp.lins.1.54",
+    "convs.1.up_mlp.lins.0.16"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.0"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.12",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "convs.1.up_mlp.lins.0.16",
+    "convs.1.up_mlp.lins.1.1"
+   ],
+   [
+    "edge_attr",
+    "convs.0.agg_mlp.lins.0.56"
+   ],
+   [
+    "edge_attr",
+    "convs.1.agg_mlp.lins.0.6"
+   ],
+   [
+    "input.0",
+    "convs.0.agg_mlp.lins.0.56"
+   ]
+  ]
+ }
+]
