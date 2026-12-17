@@ -20,6 +20,7 @@ The setup is otherwise the notebooks': the computation graph, zero corruption of
 - `run_parallel_checks.py`: K = 11 circuits from the joint-loss scores, with the K sweep and the shortcut indicators. It also defines the plotting style and `draw_circuit`, which the other scripts use.
 - `per_output.py`: the per-output and union circuits. This is the main analysis.
 - `draw_original_circuits.py`: the union circuit of every seed for fixed EAP and fixed EAP-IG. They give identical circuits. Solid edges are in both per-output circuits, dashed only in the SP circuit, dotted only in the BFS circuit.
+- `union_threshold.py`: the closed form of the seed-0 union circuit and the BFS threshold it implements, derived from the model weights and checked against the circuit's activations on the test set.
 - `training_curves.py`: the training-curve figure of `../circuits_parallel.ipynb`, with the union circuit (fixed EAP-IG) evaluated at every checkpoint.
 
 ## Running
@@ -31,6 +32,7 @@ python per_output.py               # per-output circuits -> results/per_output_{
                                    #   figures/per_output_sweep_seed*, figures/union_circuit_*_seed0
 python draw_original_circuits.py   # figures/original_circuits/{EAP,EAP-IG}_seed*, overview
 python training_curves.py          # figures/training_curves/parallel_circuit_grokking_seed_*, results/training_curves_seed_*.json
+python union_threshold.py          # closed form and BFS threshold of the union circuit -> results/union_threshold_seed0.{json,md}
 ```
 Scores are cached in `scored/`. Delete it to recompute them; a GPU is used if one is available.
 
@@ -44,7 +46,7 @@ Scores are cached in `scored/`. Delete it to recompute them; a GPU is used if on
 - With the fixed scores, the union circuit has 13–15 edges and is sufficient on every seed. It matches the model's SP loss and reaches BFS accuracy 1.0000.
 - The published 11-edge circuit reaches BFS accuracy 0.983 on every seed. On seed 0, all 219 of its errors are reachable 2-hop nodes whose distance is between about 10.9 and 18.
 - The fixed-score circuits add one layer-1 unit, `f_Up^(1;0;14)` for seed 0, which reads the layer-0 one-step distance u1 and feeds both outputs.
-- The BFS circuit still reads `x_sp` and never `x_bfs` on any seed, so the shortcut remains. With the added unit, the BFS threshold on the predicted distance depends on u1:
+- The BFS circuit still reads `x_sp` and never `x_bfs` on any seed, so the shortcut remains. With the added unit, the BFS threshold on the predicted distance depends on u1 (`results/union_threshold_seed0.md`):
   - seed 0: reachable ⇔ ŷ_SP < 10.78 + 0.058·u1;
   - that is 10.78–10.98 for the source and its neighbours, and 22.22 for every other node, whose 2-hop distance is at most 20.
 - `../../tex_files/parallel_circuit_eap_union.tex` draws the seed-0 union circuit in the style of `parallel_circuit.tex`.
