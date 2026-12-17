@@ -206,3 +206,5 @@ __marimo__/
 *.pt
 
 .vscode/
+# Unmodified upstream clone of google-deepmind/clrs (commit 9850007); see new_experiments/CLRS_SOURCE.md
+new_experiments/clrs/
