@@ -208,3 +208,6 @@ __marimo__/
 .vscode/
 # Unmodified upstream clone of google-deepmind/clrs (commit 9850007); see new_experiments/CLRS_SOURCE.md
 new_experiments/clrs/
+
+# Bellman-Ford experiments: resume caches
+bellman_ford_experiments/**/*partial*.json

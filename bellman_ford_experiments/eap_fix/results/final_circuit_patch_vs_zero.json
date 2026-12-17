@@ -2,51 +2,51 @@
  {
   "seed": 0,
   "edges": 10,
-  "model": 0.0578259086699154,
-  "zero_circuit": 0.05453957134775793,
-  "zero_ablated": 21870.682442025554,
-  "patch_circuit": 0.054539478914014436,
-  "patch_ablated": 2687.377756743966,
-  "corrupted_model": 2687.377756743966
+  "model_loss": 0.0578259086699154,
+  "corrupted_model_loss": 2687.377756743966,
+  "circuit_loss_zero_ablation": 0.05453957134775793,
+  "ablated_loss_zero_ablation": 21870.682442025554,
+  "circuit_loss_patching": 0.054539478914014436,
+  "ablated_loss_patching": 2687.377756743966
  },
  {
   "seed": 1,
   "edges": 10,
-  "model": 0.057734399263857664,
-  "zero_circuit": 0.054316222537934805,
-  "zero_ablated": 698918.042593469,
-  "patch_circuit": 0.05431645362229354,
-  "patch_ablated": 1050.385612872693,
-  "corrupted_model": 1050.385612872693
+  "model_loss": 0.057734399263857664,
+  "corrupted_model_loss": 1050.385612872693,
+  "circuit_loss_zero_ablation": 0.054316222537934805,
+  "ablated_loss_zero_ablation": 698918.042593469,
+  "circuit_loss_patching": 0.05431645362229354,
+  "ablated_loss_patching": 1050.385612872693
  },
  {
   "seed": 2,
   "edges": 10,
-  "model": 0.057851299063831046,
-  "zero_circuit": 0.05399657509871924,
-  "zero_ablated": 35846.65139611926,
-  "patch_circuit": 0.05399649999630265,
-  "patch_ablated": 1236.3610979649786,
-  "corrupted_model": 1236.3610033128255
+  "model_loss": 0.057851299063831046,
+  "corrupted_model_loss": 1236.3610033128255,
+  "circuit_loss_zero_ablation": 0.05399657509871924,
+  "ablated_loss_zero_ablation": 35846.65139611926,
+  "circuit_loss_patching": 0.05399649999630265,
+  "ablated_loss_patching": 1236.3610979649786
  },
  {
   "seed": 3,
   "edges": 10,
-  "model": 0.05686811021984441,
-  "zero_circuit": 0.05434963155909844,
-  "zero_ablated": 71579.85347846664,
-  "patch_circuit": 0.05434963155909844,
-  "patch_ablated": 1902.6074775201137,
-  "corrupted_model": 1902.607856128727
+  "model_loss": 0.05686811021984441,
+  "corrupted_model_loss": 1902.607856128727,
+  "circuit_loss_zero_ablation": 0.05434963155909844,
+  "ablated_loss_zero_ablation": 71579.85347846664,
+  "circuit_loss_patching": 0.05434963155909844,
+  "ablated_loss_patching": 1902.6074775201137
  },
  {
   "seed": 4,
   "edges": 10,
-  "model": 0.058905274824006155,
-  "zero_circuit": 0.05423326903025911,
-  "zero_ablated": 21196.03369616659,
-  "patch_circuit": 0.054233419235092284,
-  "patch_ablated": 1087.9170847136772,
-  "corrupted_model": 1087.9170847136772
+  "model_loss": 0.058905274824006155,
+  "corrupted_model_loss": 1087.9170847136772,
+  "circuit_loss_zero_ablation": 0.05423326903025911,
+  "ablated_loss_zero_ablation": 21196.03369616659,
+  "circuit_loss_patching": 0.054233419235092284,
+  "ablated_loss_patching": 1087.9170847136772
  }
 ]

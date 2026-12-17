@@ -6,14 +6,13 @@ scores (per_output.py: SP circuit grown from output_sp with MSE scores, BFS circ
 each at its smallest sufficient K; fixed EAP gives the same circuits). As in the notebook, this fixed edge set is
 evaluated at every saved checkpoint (every 100 epochs) with that checkpoint's weights, on the original test set.
 
-Plotted quantities, as in the notebook except where noted:
+Plotted quantities, as in the notebook except where noted (the MSE curves and the title are left out):
     Test Loss (Mult.)       saved test_losses (multiplicative loss / SP-reachable test nodes)
-    Train Loss (MSE)        saved mse_losses; the notebook labelled this curve "Test Loss (MSE)", but train_gnn_parallel
-                            saves the training MSE under that name
     L1 Regularizer          eta * saved l1_regs, eta = 1e-3 (the training value; the notebook plotted it with 3e-4)
     Test BFS Accuracy       saved test_accs
-    Circuit Loss (Mult.), Circuit Loss (MSE), Circuit Accuracy   the circuit on the test set, normalised as in the notebook
+    Circuit Loss (Mult.), Circuit Accuracy   the circuit on the test set, normalised as in the notebook
     Circuit L1 Regularizer  eta * sum |w| over the circuit's edges (the notebook summed the signed weights)
+The circuit MSE is still saved in results/training_curves_seed_{s}.json (`circuit_mse`).
 
     python training_curves.py [--seeds 0 1 2 3 4] [--method EAP-IG]
 Writes figures/training_curves/parallel_circuit_grokking_seed_{s}.{pdf,png} and results/training_curves_seed_{s}.json.
@@ -39,7 +38,7 @@ ETA = 1e-3
 
 def curves(S, model, edges, checkpoints):
     b = S.batch
-    reach = b.reachable_sp if hasattr(b, 'reachable_sp') else b.reachable
+    reach = b.reachable_sp
     n_reach = int(reach.sum())
     mse = torch.nn.MSELoss()
     C = SetCircuit(model, build_parallel_graph(model), edges)

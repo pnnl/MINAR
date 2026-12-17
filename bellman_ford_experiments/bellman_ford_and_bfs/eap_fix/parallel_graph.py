@@ -3,8 +3,9 @@ Shared pieces for the parallel Bellman-Ford + BFS model MinAggGNN(2, 8, 2, 2, ed
 computation graph (with textbook EAP / EAP-IG from ../../eap_fix/TextbookScores.py), the test / corrupted
 data, the joint loss, cached scoring, evaluation and the shortcut indicators.
 
-Data fields: x = [x_sp, x_bfs]. The SP loss is masked by `reachable_sp` and the BFS target is `reachable_bfs`;
-the original data has a single `reachable` (both sources are node 0), which is then used for both.
+Data fields: x = [x_sp, x_bfs], with node 0 the source of both algorithms. The test data has a single `reachable`
+mask (nodes within 2 hops of node 0); `with_masks` copies it to `reachable_sp` (the SP loss mask) and
+`reachable_bfs` (the BFS target), the names the metrics use.
 '''
 import os
 import sys

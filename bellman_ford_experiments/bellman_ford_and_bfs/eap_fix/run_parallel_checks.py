@@ -12,7 +12,6 @@ x_sp ancestor, how many hidden nodes the SP and BFS parts of the circuit share.
 
     python run_parallel_checks.py [--seeds 0 1 2 3 4]
 
-`analyze` / `write_summary` / `draw_circuit` are reused by ../separate_sources/analyze_separate.py.
 '''
 import argparse
 import json

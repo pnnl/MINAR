@@ -14,6 +14,8 @@ Bellman-Ford experiments are divided into subfolders. Each subfolder contains
 3. A plotting notebook.
 In each notebook, simply run all cells. Note that model training may take up to 30 min on the hardware reported in the paper.
 
+The circuit analyses with corrected (textbook) EAP / EAP-IG scores, including the zero ablation vs activation patching comparison, are in `bellman_ford_experiments/eap_fix` (see its `README.md`). The same analyses for the parallel Bellman-Ford + BFS model are in `bellman_ford_experiments/bellman_ford_and_bfs/eap_fix`. These scripts use the models trained by the notebooks.
+
 ### SALSA-CLRS
 The SALSA-CLRS experiments are contained in the folder `new_experiments`.
 1. Data for BFS, DFS, Dijkstra's algorithm, and Prim's MST are from SALSA-CLRS (https://arxiv.org/abs/2309.12253)

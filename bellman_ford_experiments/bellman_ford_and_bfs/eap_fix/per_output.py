@@ -7,7 +7,7 @@ output's component of the joint loss (each a `loss(out_corr, out)` exactly as in
     sp:  MSE(out_corr[:, 0], out[:, 0])
     bfs: BCEWithLogits(out_corr[:, 1], sigmoid(out[:, 1]))
 (`weight` has no loss: the same |weight| ranking is used for both.) For each output a greedy circuit is grown from
-that output alone (the heap greedy of salsa_clrs_eap_fix, rooted at one output), and its smallest sufficient K is
+that output alone (the heap greedy of ../../eap_fix/greedy.py, rooted at one output), and its smallest sufficient K is
 found:
     SP circuit:  SP loss <= model + EPS_SP
     BFS circuit: BFS accuracy >= model - EPS_ACC
@@ -16,8 +16,9 @@ order (`coarse_search`). The comparison circuit is the union of the two sufficie
 outputs, with the shortcut indicators of parallel_graph and, for the BFS circuit on its own: does it read x_sp
 (the shortcut) or x_bfs.
 
-    python per_output.py [--seeds 0 1 2 3 4]        # Part A: original parallel models, original test set
-`analyze_per_output` / `summary_lines` / `plot_sweeps` are reused by ../separate_sources/analyze_separate.py.
+    python per_output.py [--seeds 0 1 2 3 4]
+Writes results/per_output_{circuits,sweep}.json, results/per_output_summary.md, figures/per_output_sweep_seed*,
+figures/union_circuit_*_seed0. Scores are cached in scored/per_output_seed*.pt.
 '''
 import argparse
 import heapq
@@ -43,10 +44,6 @@ from MINAR.ComputationGraph import Circuit  # noqa: E402
 METHODS = ['weight', 'weight_grad', 'EAP', 'EAP-IG', 'EAP-lib', 'EAP-IG-lib']
 OUTPUTS = {'sp': OUT_SP, 'bfs': OUT_BFS}
 SWEEP_K, MAX_K, COARSE = 30, 100, 10
-# Extended search (set EXTENDED = True; used for the dense separate-source models): beyond SWEEP_K, K grows
-# geometrically by GROWTH up to the full greedy order (every edge reachable from the output), and the first block
-# (lo, hi] whose end is sufficient is bisected, assuming sufficiency is monotone in K inside that block.
-EXTENDED, GROWTH = False, 1.25
 EPS_SP, EPS_ACC = 1e-3, 0.005
 _mse, _bce = torch.nn.MSELoss(), torch.nn.BCEWithLogitsLoss()
 LOSSES = {'sp': lambda a, b: _mse(a[:, 0], b[:, 0]),
@@ -84,7 +81,7 @@ def per_output_graph(S, model, cache_path, methods):
 
 
 def greedy_from(G, key, root):
-    '''salsa_clrs_eap_fix greedy_edge_order grown from the single output `root`.'''
+    '''greedy_edge_order (../../eap_fix/greedy.py) grown from the single output `root`.'''
     sorted_edges = sorted(nx.get_edge_attributes(G, key).items(), key=lambda it: abs(it[1]), reverse=True)
     rank = {e: r for r, (e, _) in enumerate(sorted_edges)}
     nodes = {root}
@@ -138,28 +135,6 @@ def search(S, model, G, order, o, model_sp, model_acc, tag):
         rows.append(row)
         if suff is None and ok:
             suff = (row, set(C.edges))
-    if EXTENDED:
-        lo, n = SWEEP_K, len(order)
-        while suff is None and lo < n:
-            hi = min(max(lo + 1, int(lo * GROWTH)), n)
-            C, row, ok = evaluate(hi)
-            rows.append(row)
-            if ok:
-                a, b, best = lo, hi, (row, set(C.edges))
-                while b - a > 1:
-                    mid = (a + b) // 2
-                    C2, row2, ok2 = evaluate(mid)
-                    rows.append(row2)
-                    if ok2:
-                        b, best = mid, (row2, set(C2.edges))
-                    else:
-                        a = mid
-                suff = ({**best[0], 'coarse_search': True}, best[1])
-            lo = hi
-        if suff is None:
-            C, row, _ = evaluate(n)
-            suff = ({**row, 'not_sufficient': True}, set(C.edges))
-        return rows, suff
     lo = SWEEP_K
     while suff is None and lo < MAX_K:
         hi = min(lo + COARSE, MAX_K)
@@ -272,7 +247,7 @@ def plot_sweeps(sweep, seeds, out_prefix, title, methods=METHODS):
             c, ls, mk = STYLE[m]
             for a, o, y in [(ax[0], 'sp', 'circuit_sp'), (ax[1], 'bfs', 'circuit_acc')]:
                 r = sorted({x['K']: x for x in sweep if x['seed'] == seed and x['method'] == m and x['output'] == o
-                            and (EXTENDED or x['K'] <= SWEEP_K)}.values(), key=lambda x: x['K'])
+                            and x['K'] <= SWEEP_K}.values(), key=lambda x: x['K'])
                 a.plot([x['edges'] for x in r], [x[y] for x in r], color=c, ls=ls, marker=mk, ms=4,
                        label=LABEL[m] if o == 'sp' else None)
         ax[0].set_yscale('log')
@@ -280,11 +255,8 @@ def plot_sweeps(sweep, seeds, out_prefix, title, methods=METHODS):
         ax[1].set_ylabel('BFS circuit: BFS accuracy')
         for a in ax:
             a.set_xlabel('Edges')
-            if EXTENDED:
-                a.set_xscale('symlog', linthresh=10)
         fig.legend(bbox_to_anchor=(.5, -.2), loc='lower center', ncol=6, frameon=False)
-        ks = 'extended search' if EXTENDED else f'K = 1..{SWEEP_K}'
-        fig.suptitle(f'{title}, seed {seed}: per-output circuits, {ks} (dashed: MINAR library scores)')
+        fig.suptitle(f'{title}, seed {seed}: per-output circuits, K = 1..{SWEEP_K} (dashed: MINAR library scores)')
         fig.tight_layout()
         os.makedirs(os.path.dirname(out_prefix), exist_ok=True)
         for ext in ['png', 'pdf']:

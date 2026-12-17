@@ -9,8 +9,7 @@ Bellman-Ford circuits with textbook EAP / EAP-IG vs MINAR's library scores (seed
 
 Scores are cached in scored/, results go to results/*.json + results/summary.md, figures to figures/.
 Greedy circuits are nested, so each (graph, method) greedy order is computed once with the heap greedy of
-salsa_clrs_eap_fix/ComputationGraph.py and `OrderedCircuit` takes its first K edges (verify_bf.py checks
-this equals MINAR's Circuit).
+greedy.py and `OrderedCircuit` takes its first K edges (verify_bf.py checks this equals MINAR's Circuit).
 
     python run_bf_checks.py [--parts 1 2a 2b] [--seeds 0 1 2 3 4]
 '''
@@ -32,10 +31,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BF = os.path.abspath(os.path.join(HERE, '..'))
 sys.path.insert(0, HERE)
 sys.path.insert(0, BF)
-sys.path.append(os.path.abspath(os.path.join(HERE, '..', '..', 'salsa_clrs_eap_fix')))
-from TextbookScores import build_bf_graph  # noqa: E402
+from TextbookScores import build_bf_graph  # noqa: E402  (also puts the repository root on sys.path)
 from MINAR.ComputationGraph import Circuit  # noqa: E402
-from ComputationGraph import greedy_edge_order  # noqa: E402  (salsa_clrs_eap_fix heap greedy)
+from greedy import greedy_edge_order  # noqa: E402
 from model.CustomLosses import MultiplicativeLoss  # noqa: E402
 from model.MinAggGNN import MinAggGNN  # noqa: E402
 
