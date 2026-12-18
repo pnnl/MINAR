@@ -49,16 +49,16 @@ Mean characterization score over the 210 (task, K, seed) cells where all methods
 
 ## Timing
 
-GPU: NVIDIA RTX A2000 8GB Laptop GPU; 128 scoring samples per task, batch 32; median of 3 repeats; EAP-IG with 20 steps. Score computation only (calculate_scores adds ~34.8s per task for loaders and edge-attribute assignment, the same for every method).
+GPU: NVIDIA RTX A2000 8GB Laptop GPU; 128 scoring samples per task, batch 32; median of 3 repeats; EAP-IG with 20 steps. Score computation only (calculate_scores adds ~25.5s per task for loaders and edge-attribute assignment, the same for every method).
 
 | method | mean s/task | total s (7 tasks) | max peak GPU MiB |
 |---|---|---|---|
-| Weight Grad | 1.77 | 12.4 | 3299 |
-| EAP | 1.80 | 12.6 | 2740 |
-| EAP-IG | 16.12 | 112.9 | 3322 |
-| Weight Grad (per graph) | 5.21 | 36.5 | 5017 |
-| EAP (per graph) | 3.59 | 25.1 | 2740 |
-| EAP-IG (per graph) | 17.76 | 124.3 | 3322 |
-| Weight Grad (per node) | 5.60 | 39.2 | 5017 |
-| EAP (per node) | 3.59 | 25.1 | 2740 |
-| EAP-IG (per node) | 16.97 | 118.8 | 3322 |
+| Weight Grad | 1.37 | 9.6 | 3269 |
+| EAP | 1.41 | 9.8 | 2740 |
+| EAP-IG | 13.22 | 92.6 | 3301 |
+| Weight Grad (per graph) | 1.94 | 13.6 | 4920 |
+| EAP (per graph) | 1.54 | 10.8 | 2740 |
+| EAP-IG (per graph) | 12.85 | 90.0 | 3301 |
+| Weight Grad (per node) | 1.91 | 13.4 | 4920 |
+| EAP (per node) | 1.51 | 10.6 | 2740 |
+| EAP-IG (per node) | 12.80 | 89.6 | 3301 |
