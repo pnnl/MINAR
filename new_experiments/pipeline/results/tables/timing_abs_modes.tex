@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Method & after summing & per graph & per node \\
+\midrule
+Weight Grad & 12.4 (11.0--14.7) & 36.5 (31.7--42.5) & 39.2 (37.9--42.8) \\
+EAP & 12.6 (10.9--15.0) & 25.1 (20.8--29.8) & 25.1 (24.2--32.4) \\
+EAP-IG & 113 (106--129) & 124 (116--142) & 119 (117--153) \\
+\bottomrule
+\end{tabular}
+\caption{Scoring time in seconds, total over all 7 tasks, by where the absolute value is taken: sum of per-task medians over 3 repeats (range: sums of per-task minima and maxima).}
+\label{tab:timing_abs_modes}
+\end{table}

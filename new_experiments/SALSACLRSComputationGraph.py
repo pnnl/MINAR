@@ -1,30 +1,59 @@
-from operator import truth
-import re
-import gc
-from typing import Optional, override
+'''
+Computation graphs, edge attribution scores and circuits for the SALSA-CLRS `EncodeProcessDecode` model.
+
+The scores, circuits and patching are MINAR's (`MINAR.EAPScores`, `MINAR.ComputationGraph`,
+`MINAR.incremental`, `MINAR.patching`); this module only plugs the SALSA-CLRS model into them:
+
+    apply_fn        `_apply_salsa_clrs_model`: `model(data) -> (outputs, hints, hidden)`
+    loss_fn         `_apply_salsa_clrs_loss`: CLRS output loss of the clean run against the corrupted run's
+                    (normalized) outputs, plus `lambda_hidden` times the MSE between the processor hidden
+                    states (the coefficient used in training)
+    interpolate_fn  `interpolate_salsa_clrs`: EAP-IG interpolates the node / edge inputs named in
+                    `data.inputs` and `edge_weight` / `edge_attr`
+
+Only the GINE processor (`model.processor`) is a computation graph; its modules are called once per
+processor step, and the scores sum over steps, nodes / edges and the graphs of a batch.
+
+    weight_grad   dL/dw_ji (both forward passes are differentiated)
+    EAP           sum_t sum_n (z'_i - z_i) w_ji dL/da_j            (z: module input, a: module output)
+    EAP-IG        as EAP, with dL/da_j averaged over the inputs x' + k/m (x - x'), k = 1..m
+
+`SALSACLRSComputationGraph.calculate_scores` stores |score| as the edge attribute `f'{which}_{algorithm}'`,
+divided by the total number of nodes. `abs_mode='after'` (default) takes |.| once, after summing over all
+graphs; `abs_mode='per_sample'` sums |per-graph score| over the graphs (each batch is split by graph).
+Addition (residual) edges get score 0 and are connectors in circuits (see `MINAR.ComputationGraph`).
+`SALSACLRSCircuit` is MINAR's `Circuit` on the processor, run through the full model.
+'''
+import functools
+import os
+import sys
+from typing import Iterable, Optional
+
 import torch
 import torch_geometric as pyg
-import networkx as nx
-
-import sys
-
 import torch_scatter
-sys.path.append('../')
-sys.path.append('./SALSA-CLRS/')
-from MINAR.ComputationGraph import Circuit, ComputationGraph
-from MINAR.EAPScores import _ensure_requires_grad
-from MINAR.utils import _place_hook
-from EncodeProcessDecode import EncodeProcessDecode
 
-from salsaclrs import specs
-from salsaclrs.data import SALSACLRSDataLoader
-from baselines.core.utils import stack_hidden
+HERE = os.path.dirname(os.path.abspath(__file__))
+for _path in (os.path.join(HERE, '..'), os.path.join(HERE, 'SALSA-CLRS'), HERE):
+    if _path not in sys.path:
+        sys.path.append(_path)
 
-lambda_hidden = 0.1 # Use the same hidden loss coefficient as during training
+from MINAR.ComputationGraph import Circuit, ComputationGraph  # noqa: E402
+from MINAR.EAPScores import (compute_eap_ig_scores as _eap_ig, compute_eap_scores as _eap,  # noqa: E402
+                             compute_weight_grad_scores as _weight_grad, interpolate_data, weighted_modules)
+from EncodeProcessDecode import EncodeProcessDecode  # noqa: E402,F401
+
+from salsaclrs import specs  # noqa: E402
+from salsaclrs.data import SALSACLRSDataLoader  # noqa: E402
+
+lambda_hidden = 0.1  # Use the same hidden loss coefficient as during training
+SPECIAL_MODULES = ['convs.0.lin', 'convs.1.lin']  # edge_attr projections, added via `add_module`
+
 
 def _apply_salsa_clrs_model(model, data, **kwargs):
     out, hints, hidden = model(data, **kwargs)
     return out, hints, hidden
+
 
 def _apply_salsa_clrs_loss(out_corr, out_clean, data, clrsloss, **kwargs):
     out_corr_, hint_corr, hidden_corr = out_corr
@@ -47,364 +76,162 @@ def _apply_salsa_clrs_loss(out_corr, out_clean, data, clrsloss, **kwargs):
     total_loss = out_loss + lambda_hidden * hidden_loss
     return total_loss
 
-def compute_weight_grad_scores(
-        model: EncodeProcessDecode,
-        data: pyg.data.Data,
-        data_corr: pyg.data.Data,
-        loss: torch.nn.modules.loss._Loss) -> dict[str,torch.Tensor]:
-    r'''
-    Compute score for a computation edge :math:`(\psi_i, \psi_j)` with weight
-    :math:`w_{ij}` by
-    .. math::
-        \frac{\partial}{\partial w_{ij}} L(x_{\text{clean}}, x_{\text{corrupted}}).
 
-    Args:
-        model (EncodeProcessDecode): EncodeProcessDecode module to compute scores for.
-        data (torch_geometric.data.Data): clean input Data object.
-        data_corr (torch_geometric.data.Data): corrupted input Data object.
-        loss (torch.nn.modules.loss._Loss): loss function to compute scores with.
+def _salsa_clrs_loss_fn(out_corr, out, data, clrsloss):
+    '''MINAR `loss_fn(out_corr, out, data)` (picklable via functools.partial).'''
+    return _apply_salsa_clrs_loss(out_corr, out, data, clrsloss)
 
-    Returns:
-        Dictionary of edge names and score values.
+
+def interpolate_salsa_clrs(data: pyg.data.Data, data_corr: pyg.data.Data, alpha: float) -> pyg.data.Data:
+    '''EAP-IG input `x' + alpha (x - x')` for the inputs in `data.inputs`, `edge_weight` and `edge_attr`.'''
+    return interpolate_data(data, data_corr, alpha, keys=tuple(data.inputs) + ('edge_weight', 'edge_attr'))
+
+
+def prepare_salsa_clrs_batch(data: pyg.data.Data, task: str, device=None) -> pyg.data.Data:
     '''
-    scores = {}
-            
-    out_corr = _apply_salsa_clrs_model(model, data_corr)
-    out_clean = _apply_salsa_clrs_model(model, data)
-    L = _apply_salsa_clrs_loss(out_corr, out_clean, data, loss)
-    L.backward()
-
-    for name, module in model.processor.named_modules():
-        if _place_hook(module, hook_str='register_full_backward_hook') and hasattr(module, 'weight'):
-            scores[name] = module.weight.grad.detach().clone().cpu().T # / data.num_nodes
-            
-    # clean up gpu memory
-    model.zero_grad(set_to_none=True)
-    L.grad = None
-    return scores
-
-def compute_eap_scores(model: EncodeProcessDecode,
-                       data: pyg.data.Data,
-                       data_corr: pyg.data.Data,
-                       loss: torch.nn.modules.loss._Loss) -> dict[str,torch.Tensor]:
-    r'''
-    Compute edge attribution patching (EAP) score for a computation edge
-    :math:`(\psi_i, \psi_j)`.
-     
-    The EAP score is given by
-    ..math::
-        \operatorname{EAP}_{(i,j)}(x,x') = (z_i'-z_i)^\transpose \partials{\psi_j}
-            L(\Psi(x),\Psi(x'))
-    
-    where :math:`x` is the clean data, :math:`x'` is the corrupted data, and
-    :math:`z_i` and :math:`z_i'` are the activations of neuron :math:`\psi_i`
-    on :math:`x` and :math:`x'`, respectively.
-
-    Args:
-        model (EncodeProcessDecode): EncodeProcessDecode module to compute scores for.
-        data (torch_geometric.data.Data): clean input Data object.
-        data_corr (torch_geometric.data.Data): corrupted input Data object.
-        loss (torch.nn.modules.loss._Loss): loss function to compute scores with.
-
-    Returns:
-        Dictionary of edge names and score values.
+    Set `data.task` and `data.edge_attr` (the edge weights as `[E, 1]`, zeros for unweighted tasks), as the
+    model expects; move to `device` if given.
     '''
-    data.apply_(_ensure_requires_grad)
-    data_corr.apply_(_ensure_requires_grad)
-    activations = []
-    corr_activations = []
-    gradients = []
-    names = []
-    def _activation_hook(module, input, output):
-        activations.append(output.detach().clone())
-    def _corr_activation_hook(module, input, output):
-        corr_activations.append(output.detach().clone())
-    def _get_gradients(name):
-        def _gradient_hook(module, grad_input, grad_output):
-            gradients.append(grad_input[0].detach().clone())
-            names.append(name)
-        return _gradient_hook
-    
-    # get corrupted activations
-    corr_handles = []
-    for name, module in model.processor.named_modules():
-        if _place_hook(module):
-            corr_handles.append(module.register_forward_hook(_activation_hook))
-    out_corr = _apply_salsa_clrs_model(model, data_corr)
-    for h in corr_handles:
-        h.remove()
-    
-    # set forward hooks for clean activations
-    clean_handles = []
-    for name, module in model.processor.named_modules():
-        if _place_hook(module):
-            clean_handles.append(module.register_forward_hook(_corr_activation_hook))
+    if device is not None:
+        data = data.to(device)
+    data.task = task
+    if hasattr(data, 'weights'):
+        data.edge_attr = data.weights.unsqueeze(1)
+    else:
+        data.edge_attr = torch.zeros((data.num_edges, 1), device=data.edge_index.device if device is None else device)
+    return data
 
-    # set backward hooks
-    backward_handles = []
-    for name, module in model.processor.named_modules():
-        if _place_hook(module, hook_str='register_full_backward_hook'):
-            backward_handles.append(module.register_full_backward_hook(_get_gradients(name)))
 
-    # get activations and gradients
-    out_clean = _apply_salsa_clrs_model(model, data)
-    L = _apply_salsa_clrs_loss(out_corr, out_clean, data, loss)
-    L.backward()
-    for h in clean_handles:
-        h.remove()
-    for h in backward_handles:
-        h.remove()
-    gradients.reverse()
-    names.reverse()
+def salsa_clrs_score_kwargs(model: EncodeProcessDecode, loss) -> dict:
+    '''Keyword arguments that plug the SALSA-CLRS model into the MINAR score functions.'''
+    return {'modules': weighted_modules(model.processor), 'apply_fn': _apply_salsa_clrs_model,
+            'loss_fn': functools.partial(_salsa_clrs_loss_fn, clrsloss=loss),
+            'interpolate_fn': interpolate_salsa_clrs}
 
-    # compute scores
-    scores = {}
-    tmp_zip = list(zip(names, activations, corr_activations, gradients))
-    for i, (name, clean_act, corr_act, grad) in enumerate(tmp_zip):
-        if 'act' not in name:
-            if i+1 < len(tmp_zip) and 'act' in tmp_zip[i+1][0]:
-                act = model.processor.get_submodule(tmp_zip[i+1][0])
-                score_matrix = (act(corr_act) - act(clean_act)).T @ grad
-            else:
-                score_matrix = (corr_act - clean_act).T @ grad
-            scores[name] = score_matrix.T.detach().cpu() # / data.num_nodes
-    
-    # clean up gpu memory
-    model.zero_grad(set_to_none=True)
-    L.grad = None
 
-    return scores
+def compute_weight_grad_scores(model: EncodeProcessDecode, data, data_corr, loss, per_sample: bool = False,
+                               **kwargs) -> dict[str, torch.Tensor]:
+    '''`MINAR.EAPScores.compute_weight_grad_scores` on the processor modules of a SALSA-CLRS model.'''
+    return _weight_grad(model, data, data_corr, per_sample=per_sample, **{**salsa_clrs_score_kwargs(model, loss),
+                                                                          **kwargs})
 
-def compute_eap_ig_scores(model: EncodeProcessDecode,
-                          data: pyg.data.Data,
-                          data_corr: pyg.data.Data,
-                          loss: torch.nn.modules.loss._Loss,
-                          steps: int=5) -> dict[str,torch.Tensor]:
-    r'''
-    Compute edge attribution patching with integrated gradients (EAP-IG) score
-    for a computation edge :math:`(\psi_i, \psi_j)`.
-     
-      The EAP-IG score is given by
-    ..math::
-        \operatorname{EAP-IG}_{(i,j)}(x,x')
-            = (z_i'-z_i)^\transpose \frac{1}{m}\sum_{k=1}^m \partials{\psi_j} 
-                L\left(\Psi(x),\Psi\left(x'+\frac{k}{m}(x-x')\right)\right).
-    
-    where :math:`k` is the number of steps, :math:`x` is the clean data,
-    :math:`x'` is the corrupted data, and
-    :math:`z_i` and :math:`z_i'` are the activations of neuron :math:`\psi_i`
-    on :math:`x` and :math:`x'`, respectively.
 
-    Args:
-        model (torch.nn.Module): GNN module to compute scores for.
-        data (torch_geometric.data.Data): clean input Data object.
-        data_corr (torch_geometric.data.Data): corrupted input Data object.
-        loss (torch.nn.modules.loss._Loss): loss function to compute scores with.
-        steps (int, optional): How many steps to use for IG computation. Using
-            `1` is equivalent to EAP. (Default: 5)
-        sigmoid_target (bool, optional): whether or not to apply the sigmoid function
-            to the target for `loss`. Useful for binary classification losses
-            (e.g. `torch.nn.modules.loss.BCEWithLogitsLoss`). (Default: `False`)
-            
-    Returns:
-        Dictionary of edge names and score values.
-    '''
-    data_steps = []
-    for step in range(1, steps):
-        tmp_data = data_corr.clone()
-        for input in data.inputs:
-            tmp_data[input] += (step / steps) * (data[input] - data_corr[input])
-        if data.edge_weight is not None:
-            tmp_data.edge_weight += (step / steps) * (data.edge_weight - data_corr.edge_weight)
-        if data.edge_attr is not None:
-            tmp_data.edge_attr += (step / steps) * (data.edge_attr - data_corr.edge_attr)
-        data_steps.append(tmp_data)
-    data_steps.append(data_corr)
+def compute_eap_scores(model: EncodeProcessDecode, data, data_corr, loss, per_sample: bool = False,
+                       **kwargs) -> dict[str, torch.Tensor]:
+    '''`MINAR.EAPScores.compute_eap_scores` on the processor modules of a SALSA-CLRS model.'''
+    return _eap(model, data, data_corr, per_sample=per_sample, **{**salsa_clrs_score_kwargs(model, loss), **kwargs})
 
-    activations = []
-    corr_activations = []
-    gradients = []
-    names = []
-    def _get_activations(name):
-        def _activation_hook(module, input, output):
-            names.append(name)
-            activations.append(output.detach().clone())
-        return _activation_hook
-    def _corr_activation_hook(module, input, output):
-        corr_activations.append(output.detach().clone())
-    def _gradient_hook(module, grad_input, grad_output):
-        gradients[-1].append(grad_input[0].detach().clone())
-    
-    with torch.no_grad():
-        # get corrupted activations
-        corr_handles = []
-        for name, module in model.processor.named_modules():
-            if _place_hook(module):
-                corr_handles.append(module.register_forward_hook(_corr_activation_hook))
-        out_corr = _apply_salsa_clrs_model(model, data_corr)
-        for h in corr_handles:
-            h.remove()
-        
-        # set forward hooks for clean activations
-        clean_handles = []
-        for name, module in model.processor.named_modules():
-            if _place_hook(module):
-                clean_handles.append(module.register_forward_hook(_get_activations(name)))
-        out_clean = _apply_salsa_clrs_model(model, data)
-        for h in clean_handles:
-            h.remove()
 
-    # set backward hooks
-    backward_handles = []
-    for name, module in model.processor.named_modules():
-        if _place_hook(module, hook_str='register_full_backward_hook'):
-            backward_handles.append(module.register_full_backward_hook(_gradient_hook))
+def compute_eap_ig_scores(model: EncodeProcessDecode, data, data_corr, loss, steps: int = 20,
+                          per_sample: bool = False, **kwargs) -> dict[str, torch.Tensor]:
+    '''`MINAR.EAPScores.compute_eap_ig_scores` on the processor modules of a SALSA-CLRS model.'''
+    return _eap_ig(model, data, data_corr, steps=steps, per_sample=per_sample,
+                   **{**salsa_clrs_score_kwargs(model, loss), **kwargs})
 
-    # get activations and gradients
-    for step in range(steps):
-        gradients.append([])
-        data_steps[step].apply_(_ensure_requires_grad)
-        out_step = _apply_salsa_clrs_model(model, data_steps[step])
-        L = _apply_salsa_clrs_loss(out_corr, out_step, data, loss)
-        L.backward()
-        del out_step
-        gc.collect()
-    for h in backward_handles:
-        h.remove()
-    for grad_list in gradients:
-        grad_list.reverse()
-    grad_avgs = [sum(col) / steps for col in zip(*gradients)]
 
-    # compute scores
-    scores = {}
-    tmp_zip = list(zip(names, activations, corr_activations, grad_avgs))
-    for i, (name, clean_act, corr_act, grad) in enumerate(tmp_zip):
-        if 'act' not in name:
-            if i+1 < len(tmp_zip) and 'act' in tmp_zip[i+1][0]:
-                act = model.processor.get_submodule(tmp_zip[i+1][0])
-                score_matrix = (act(corr_act) - act(clean_act)).T @ grad
-            else:
-                score_matrix = (corr_act - clean_act).T @ grad
-            scores[name] = score_matrix.T.detach().cpu() # / data.num_nodes
-    
-    # clean up gradients
-    model.zero_grad(set_to_none=True)
-    L.grad = None
+SCORE_FUNCTIONS = {'weight_grad': compute_weight_grad_scores, 'EAP': compute_eap_scores,
+                   'EAP-IG': compute_eap_ig_scores}
 
-    return scores
 
 class SALSACLRSComputationGraph(ComputationGraph):
-    def __init__(self, model, special_modules=None):
+    '''
+    Computation graph of `model.processor` (a `MINAR.ComputationGraph`) that scores with the full
+    `EncodeProcessDecode` model. Build it as
 
+        G = SALSACLRSComputationGraph(model, special_modules=['convs.0.lin', 'convs.1.lin'])
+        G.add_module('convs.0.lin', model.processor.convs[0].lin, module_inputs='edge_attr', module_outputs=0, layer=0)
+        G.add_module('convs.1.lin', model.processor.convs[1].lin, module_inputs='edge_attr', module_outputs=2, layer=0)
+        G.correct_layers()
+    '''
+    def __init__(self, model, special_modules=None):
         self.EncodeProcessDecode = model
         super().__init__(model.processor, special_modules=special_modules)
 
-    @override
     def calculate_scores(self,
-                        algorithm,
-                        clean_data,
-                        corrupted_data,
-                        loss,
-                        which='EAP',
-                        batch_size=32,
-                        **kwargs):
+                         algorithm: str,
+                         clean_data: Iterable,
+                         corrupted_data: Iterable,
+                         loss,
+                         which: str = 'EAP',
+                         batch_size: int = 32,
+                         abs_mode: str = 'after',
+                         **kwargs) -> dict[str, torch.Tensor]:
         '''
-        Calculate edge attribution scores for a SALSACLRS EncodeProcessDecode model. 
+        Edge attribution scores of the processor for one task, stored as edge attribute `f'{which}_{algorithm}'`.
 
         Args:
-            clean_data (torch_geometric.data.Data): clean input data
-            corrupted_data (torch_geometric.data.Data): corrupted input data
-            loss (Callable): loss function to compute difference between clean and corrupted outputs
-            which (str, optional): score method to use. Currently supported methods:
-                `"weight_grad"`: Compute the gradient of the (clean) output with respect to the individual edge weight
-                `"EAP"`: Edge Attribution Patching from Syed et al. "Attribution Patching Outperforms Automated Circuit Discovery."
-                    (https://arxiv.org/abs/2310.10348)
-                `"EAP-IG"`: Edge Attribution Patching with Integrated Gradients from Hanna et al.
-                    "Have Faith in Faithfulness: Going Beyond Circuit Overlap When Finding Model Mechanisms."
-                    (https://arxiv.org/abs/2403.17806)
-                (default: `"EAP"`)
-            **kwargs (optional): Additional keyword arguments for score calculation
-        '''
-        
-        if which == 'weight_grad':
-            score_function = compute_weight_grad_scores
-        elif which == 'EAP':
-            score_function = compute_eap_scores
-        elif which == 'EAP-IG':
-            score_function = compute_eap_ig_scores
-        else:
-            raise NotImplementedError()
-        all_scores = []
-        avg_scores = {}
-        total_nodes = 0
+            algorithm (str): task name (`data.task`; selects the encoder / decoder)
+            clean_data (Iterable): clean SALSA-CLRS samples
+            corrupted_data (Iterable): matching corrupted samples (same graphs and lengths)
+            loss (Callable): the task's `CLRSLoss` (see `_apply_salsa_clrs_loss`)
+            which (str, optional): `"weight_grad"`, `"EAP"` (Edge Attribution Patching, Syed et al.,
+                https://arxiv.org/abs/2310.10348) or `"EAP-IG"` (EAP with integrated gradients, Hanna et al.,
+                https://arxiv.org/abs/2403.17806). (Default: `"EAP"`)
+            batch_size (int, optional): samples per batch (default: 32)
+            abs_mode (str, optional): `"after"` (default): |score summed over all samples|; `"per_sample"`: sum
+                over samples of |per-sample score| (each batch is split by graph). Both divide by the total
+                number of nodes.
+            **kwargs (optional): passed to the score function (e.g. `steps` for EAP-IG, default 20)
 
+        Returns:
+            `{module name: Tensor[in, out]}` (see `MINAR.ComputationGraph.calculate_scores`).
+        '''
+        device = self.EncodeProcessDecode.device
         clean_loader = SALSACLRSDataLoader(clean_data, batch_size=batch_size, shuffle=False, num_workers=1)
         corrupted_loader = SALSACLRSDataLoader(corrupted_data, batch_size=batch_size, shuffle=False, num_workers=1)
-        for data, data_corr in zip(clean_loader, corrupted_loader):
-            data.task = algorithm
-            data_corr.task = algorithm
-            if hasattr(data, 'weights'):
-                data.edge_attr = data.weights.unsqueeze(1)
-                data_corr.edge_attr = data_corr.weights.unsqueeze(1)
-            else:
-                data.edge_attr = torch.zeros((data.num_edges, 1), device=self.EncodeProcessDecode.device)
-                data_corr.edge_attr = torch.zeros((data_corr.num_edges, 1), device=self.EncodeProcessDecode.device)
-            all_scores.append(score_function(self.EncodeProcessDecode, data, data_corr, loss, **kwargs))
-            total_nodes += data.num_nodes
-        for key in all_scores[0].keys():
-            # avg_scores[key] = torch.mean(torch.stack([score_dict[key] for score_dict in all_scores]), 0)
-            avg_scores[key] = torch.sum(torch.stack([score_dict[key] for score_dict in all_scores]), 0) / total_nodes
-        for key, score in avg_scores.items():
-            for j in range(score.shape[1]):
-                v = key + f'.{j}'
-                for i, u in enumerate(self.predecessors(v)):
-                    if i < score.shape[0]:
-                        nx.set_edge_attributes(self, {(u,v) : {f'{which}_{algorithm}' : float(score[i,j].abs())}})
-                    else:
-                        m = re.match(r'.*?([0-9]+)$', u)
-                        if m is None:
-                            ind = 0
-                        else:
-                            ind = int(m.group(1))
-                        nx.set_edge_attributes(self, {(u,v) : {f'{which}_{algorithm}' : float(score[ind,j].abs())}})
-                for w in self.successors(v):
-                    if self[v][w].get('addition', False):
-                        nx.set_edge_attributes(self, {(v,w) : {f'{which}_{algorithm}' : 0.0}})
-        for edge in self.edges:
-            if f'{which}_{algorithm}' not in self.edges[edge]:
-                nx.set_edge_attributes(self, {edge : {f'{which}_{algorithm}' : 0.0}})
+        clean = (prepare_salsa_clrs_batch(d, algorithm, device) for d in clean_loader)
+        corrupted = (prepare_salsa_clrs_batch(d, algorithm, device) for d in corrupted_loader)
+        score_kwargs = salsa_clrs_score_kwargs(self.EncodeProcessDecode, loss)
+        del score_kwargs['modules']  # MINAR scores the graph's modules (`self.modules`)
+        return super().calculate_scores(clean, corrupted, which=which, key=f'{which}_{algorithm}',
+                                        abs_mode=abs_mode, model=self.EncodeProcessDecode,
+                                        **{**score_kwargs, **kwargs})
+
 
 class SALSACLRSCircuit(Circuit):
-
+    '''
+    MINAR `Circuit` of the processor computation graph `G`, evaluated with the full model: `forward` and
+    `ablate_circuit` return `(outputs, hints, hidden)`. Arguments as in `MINAR.ComputationGraph.Circuit`
+    (addition edges are connectors by default); `include_all_outputs` defaults to `False` here.
+    '''
     def __init__(self,
                  model: torch.nn.Module,
-                 G: Optional[ComputationGraph]=None,
-                 K: int=10,
-                 threshold: Optional[float]=None,
-                 key: str='EAP',
-                 as_view:bool=True,
-                 use_abs:bool=True,
-                 include_all_outputs:bool=False,
-                 circuit_algorithm:str='greedy',
-                 prune: Optional[bool]=True) -> None:
-        
+                 G: Optional[ComputationGraph] = None,
+                 K: int = 10,
+                 threshold: Optional[float] = None,
+                 key: str = 'EAP',
+                 as_view: bool = True,
+                 use_abs: bool = True,
+                 include_all_outputs: bool = False,
+                 circuit_algorithm: str = 'greedy',
+                 prune: Optional[bool] = True,
+                 connectors: bool = True,
+                 order: Optional[list] = None,
+                 edges: Optional[Iterable] = None,
+                 roots: Optional[Iterable] = None) -> None:
         self.EncodeProcessDecode = model
-        super().__init__(model.processor, G, K, threshold, key, as_view, use_abs, include_all_outputs, circuit_algorithm, prune)
-    
-    @override
-    def forward(self, data, **kwargs):
-        self.EncodeProcessDecode.eval()
-        self._apply_masks(default_one=False, invert=False)
-        out, hints, hidden = _apply_salsa_clrs_model(self.EncodeProcessDecode, data, **kwargs)
-        self._clear_masks()
-        return out, hints, hidden
+        super().__init__(model.processor, G, K, threshold, key, as_view, use_abs, include_all_outputs,
+                         circuit_algorithm, prune, connectors=connectors, order=order, edges=edges, roots=roots,
+                         eval_module=model)
 
-    @override
-    def ablate_circuit(self,
-                    data: pyg.data.Data,
-                    **kwargs) -> torch.Tensor:
-        self.EncodeProcessDecode.eval()
-        self._apply_masks(default_one=True, invert=True)
-        out, hints, hidden = _apply_salsa_clrs_model(self.EncodeProcessDecode, data, **kwargs)
-        self._clear_masks()
-        return out, hints, hidden
+    @property
+    def eval_module(self):
+        '''
+        The full model, put in `eval()` mode by `forward` / `ablate_circuit`: an alias of `self.EncodeProcessDecode`,
+        so that detaching it before pickling a circuit (`circuit.EncodeProcessDecode = None`) and reattaching it
+        after loading (`circuit.EncodeProcessDecode = model`), as the notebooks do, also detaches / reattaches this.
+        '''
+        return self.EncodeProcessDecode
+
+    @eval_module.setter
+    def eval_module(self, module):
+        self.EncodeProcessDecode = module
+
+    def _apply_full_model(self, processor, data, **kwargs):
+        return _apply_salsa_clrs_model(self.EncodeProcessDecode, data, **kwargs)
+
+    def forward(self, data, **kwargs):
+        return super().forward(data, apply_fn=self._apply_full_model, **kwargs)
+
+    def ablate_circuit(self, data: pyg.data.Data, **kwargs):
+        return super().ablate_circuit(data, apply_fn=self._apply_full_model, **kwargs)

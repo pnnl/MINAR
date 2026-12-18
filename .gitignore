@@ -211,3 +211,12 @@ new_experiments/clrs/
 
 # Bellman-Ford experiments: resume caches
 bellman_ford_experiments/**/*partial*.json
+
+# SALSA-CLRS circuit pipeline: edge scores, greedy orders and logs (new_experiments/pipeline/README.md)
+new_experiments/pipeline/scored/
+new_experiments/pipeline/orders/
+new_experiments/pipeline/logs/
+
+# Caches moved aside during the camera-ready cleanup (kept, not tracked)
+_old_*/
+_library_cache/
