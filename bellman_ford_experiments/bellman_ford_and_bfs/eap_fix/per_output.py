@@ -7,8 +7,7 @@ output's component of the joint loss (each a `loss(out_corr, out)` exactly as in
     sp:  MSE(out_corr[:, 0], out[:, 0])
     bfs: BCEWithLogits(out_corr[:, 1], sigmoid(out[:, 1]))
 (`weight` has no loss: the same |weight| ranking is used for both.) For each output a greedy circuit is grown from
-that output alone (the heap greedy of ../../eap_fix/greedy.py, rooted at one output), and its smallest sufficient K is
-found:
+that output alone (MINAR `greedy_order(G, key, roots=[output])`), and its smallest sufficient K is found:
     SP circuit:  SP loss <= model + EPS_SP
     BFS circuit: BFS accuracy >= model - EPS_ACC
 Every K up to SWEEP_K is tried; beyond it K = 40, 50, ..., MAX_K, then the K's of the first sufficient block in
@@ -21,7 +20,6 @@ Writes results/per_output_{circuits,sweep}.json, results/per_output_summary.md, 
 figures/union_circuit_*_seed0. Scores are cached in scored/per_output_seed*.pt.
 '''
 import argparse
-import heapq
 import json
 import os
 import sys
@@ -36,12 +34,12 @@ import torch  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from parallel_graph import (BF, INPUTS, OUT_BFS, OUT_SP, X_BFS, X_SP, OrderedCircuit, ParallelSetup,  # noqa: E402
-                            build_parallel_graph, greedy_order, jaccard, scored_graph, shortcut_indicators)
+from parallel_graph import (BF, IG_STEPS, INPUTS, OUT_BFS, OUT_SP, X_BFS, X_SP, ParallelSetup,  # noqa: E402
+                            build_parallel_graph, shortcut_indicators)
 from run_parallel_checks import LABEL, STYLE, draw_circuit  # noqa: E402
-from MINAR.ComputationGraph import Circuit  # noqa: E402
+from MINAR import Circuit, greedy_order  # noqa: E402
 
-METHODS = ['weight', 'weight_grad', 'EAP', 'EAP-IG', 'EAP-lib', 'EAP-IG-lib']
+METHODS = ['weight', 'weight_grad', 'EAP', 'EAP-IG']
 OUTPUTS = {'sp': OUT_SP, 'bfs': OUT_BFS}
 SWEEP_K, MAX_K, COARSE = 30, 100, 10
 EPS_SP, EPS_ACC = 1e-3, 0.005
@@ -69,7 +67,7 @@ def per_output_graph(S, model, cache_path, methods):
             k = key_of(m, o)
             if k not in cache:
                 t = time.time()
-                kwargs = {'steps': 20} if m.startswith('EAP-IG') else {}
+                kwargs = {'steps': IG_STEPS} if m == 'EAP-IG' else {}
                 G.calculate_scores(S.test, S.corr, loss, which=m, key=k, **kwargs)
                 cache[k] = {e: G.edges[e][k] for e in G.edges}
                 os.makedirs(os.path.dirname(cache_path), exist_ok=True)
@@ -81,36 +79,13 @@ def per_output_graph(S, model, cache_path, methods):
 
 
 def greedy_from(G, key, root):
-    '''greedy_edge_order (../../eap_fix/greedy.py) grown from the single output `root`.'''
-    sorted_edges = sorted(nx.get_edge_attributes(G, key).items(), key=lambda it: abs(it[1]), reverse=True)
-    rank = {e: r for r, (e, _) in enumerate(sorted_edges)}
-    nodes = {root}
-    heap = [(rank[(u, root)], (u, root)) for u in G.predecessors(root)]
-    heapq.heapify(heap)
-    order = []
-    while heap:
-        _, (u, v) = heapq.heappop(heap)
-        order.append((u, v))
-        if u not in nodes:
-            nodes.add(u)
-            for w in G.predecessors(u):
-                heapq.heappush(heap, (rank[(w, u)], (w, u)))
-    return order
+    '''Greedy edge order grown from the single output `root`.'''
+    return greedy_order(G, key, roots=[root])
 
 
-class SetCircuit(Circuit):
+def edge_circuit(model, G, edges):
     '''MINAR Circuit (pruned, both outputs kept as outputs) on an explicit edge set.'''
-    def __init__(self, model, G, edges):
-        self._edges = set(map(tuple, edges))
-        super().__init__(model, G, K=max(len(self._edges), 1), key='weight')
-
-    def _build_circuit_greedy(self, K, sorted_edges):
-        self.layers[-1] = list(set(self.G.layers[-1]))
-        for u, _ in self._edges:
-            layer = self.G.nodes[u]['layer']
-            if u not in self.layers[layer]:
-                self.layers[layer].append(u)
-        return self._edges
+    return Circuit(model, G, edges=edges)
 
 
 def reads(C, out):
@@ -121,7 +96,7 @@ def reads(C, out):
 def search(S, model, G, order, o, model_sp, model_acc, tag):
     '''Sweep K = 1..SWEEP_K and find the smallest sufficient K for output o. Returns (sweep rows, sufficient row).'''
     def evaluate(K):
-        C = SetCircuit(model, G, order[:K])
+        C = edge_circuit(model, G, order[:K])
         with torch.no_grad():
             out = C.forward(S.batch)
         sp, acc = S.metrics(out)
@@ -154,10 +129,9 @@ def search(S, model, G, order, o, model_sp, model_acc, tag):
     return rows, suff
 
 
-def analyze_per_output(S_eval, S_score, models_eval, models_score, cache_dir, methods=METHODS, reference=None,
-                       partial=None):
-    '''models_*: {seed: model} on the evaluation / scoring devices. reference(seed) -> edge set to compare the union
-    with (or None). Rows are saved to `partial` after every seed; seeds already there are skipped.'''
+def analyze_per_output(S_eval, S_score, models_eval, models_score, cache_dir, methods=METHODS, partial=None):
+    '''models_*: {seed: model} on the evaluation / scoring devices. Rows are saved to `partial` after every seed;
+    seeds already there are skipped.'''
     rows, sweep = [], []
     if partial and os.path.exists(partial):
         rows, sweep = json.load(open(partial)).values()
@@ -173,7 +147,6 @@ def analyze_per_output(S_eval, S_score, models_eval, models_score, cache_dir, me
         model_sp, model_acc = S_eval.model_metrics(model)
         with torch.no_grad():
             model_dis = S_eval.disagree_acc(model(S_eval.batch.x, S_eval.batch.edge_index, edge_attr=S_eval.batch.edge_attr))
-        ref = reference(seed) if reference else None
         for m in methods:
             parts = {}
             for o, root in OUTPUTS.items():
@@ -182,7 +155,7 @@ def analyze_per_output(S_eval, S_score, models_eval, models_score, cache_dir, me
                 sweep += r
                 parts[o] = (srow, sedges)
             union = parts['sp'][1] | parts['bfs'][1]
-            C = SetCircuit(model, G, union)
+            C = edge_circuit(model, G, union)
             with torch.no_grad():
                 out, out_abl = C.forward(S_eval.batch), C.ablate_circuit(S_eval.batch)
             (sp, acc), (asp, aacc) = S_eval.metrics(out), S_eval.metrics(out_abl)
@@ -194,7 +167,6 @@ def analyze_per_output(S_eval, S_score, models_eval, models_score, cache_dir, me
                    'union_acc_disagree': S_eval.disagree_acc(out), 'ablated_sp': asp, 'ablated_acc': aacc,
                    'union_sufficient': sp <= model_sp + EPS_SP and acc >= model_acc - EPS_ACC,
                    'union_indicators': shortcut_indicators(C),
-                   'jaccard_reference': None if ref is None else jaccard(set(C.edges), ref),
                    'union_circuit_edges': sorted(map(list, C.edges))}
             rows.append(row)
             s, b = parts['sp'][0], parts['bfs'][0]
@@ -202,8 +174,7 @@ def analyze_per_output(S_eval, S_score, models_eval, models_score, cache_dir, me
                   f"{', NOT sufficient' if s.get('not_sufficient') else ''}); BFS circuit K {b['K']} ({b['edges']} edges, "
                   f"acc {b['circuit_acc']:.4f} vs {model_acc:.4f}{', NOT sufficient' if b.get('not_sufficient') else ''}, "
                   f"reads x_sp {b['reads_x_sp']}, x_bfs {b['reads_x_bfs']}); shared hidden {row['hidden_shared']}; union "
-                  f"{row['union_edges']} edges, SP {sp:.4f}, acc {acc:.4f}, sufficient {row['union_sufficient']}"
-                  + (f", J vs reference {row['jaccard_reference']:.2f}" if ref is not None else ''), flush=True)
+                  f"{row['union_edges']} edges, SP {sp:.4f}, acc {acc:.4f}, sufficient {row['union_sufficient']}", flush=True)
         if partial:
             json.dump({'rows': rows, 'sweep': sweep}, open(partial, 'w'))
     return rows, sweep
@@ -213,11 +184,11 @@ def _k(c):
     return ('>' if c.get('not_sufficient') else '') + str(c['K']) + ('*' if c.get('coarse_search') else '') + f" ({c['edges']})"
 
 
-def summary_lines(rows, methods=METHODS, reference_name=None):
+def summary_lines(rows, methods=METHODS):
     L = ['| method | SP circuit: K (edges) | BFS circuit: K (edges) | BFS circuit reads x_sp / x_bfs (seeds) | '
          'shared hidden nodes SP/BFS | union edges | union SP loss / model (mean) | union BFS acc / model (mean) | '
-         'union sufficient (seeds) |' + (f' Jaccard union vs {reference_name} |' if reference_name else ''),
-         '|---|---|---|---|---|---|---|---|---|' + ('---|' if reference_name else '')]
+         'union sufficient (seeds) |',
+         '|---|---|---|---|---|---|---|---|---|']
     for m in methods:
         r = [x for x in rows if x['method'] == m]
         n = len(r)
@@ -226,8 +197,7 @@ def summary_lines(rows, methods=METHODS, reference_name=None):
                  f"{', '.join(str(x['hidden_shared']) for x in r)} | {', '.join(str(x['union_edges']) for x in r)} | "
                  f"{np.mean([x['union_sp'] for x in r]):.4f} / {np.mean([x['model_sp'] for x in r]):.4f} | "
                  f"{np.mean([x['union_acc'] for x in r]):.4f} / {np.mean([x['model_acc'] for x in r]):.4f} | "
-                 f"{sum(x['union_sufficient'] for x in r)}/{n} |"
-                 + (f" {', '.join(f'{x['jaccard_reference']:.2f}' for x in r)} |" if reference_name else ''))
+                 f"{sum(x['union_sufficient'] for x in r)}/{n} |")
     if any(x['union_acc_disagree'] is not None for x in rows):
         L += ['', 'BFS accuracy on the test nodes where BFS reachability differs from the SP mask, per seed:', '',
               '| method | model | BFS circuit | union circuit |', '|---|---|---|---|']
@@ -256,7 +226,7 @@ def plot_sweeps(sweep, seeds, out_prefix, title, methods=METHODS):
         for a in ax:
             a.set_xlabel('Edges')
         fig.legend(bbox_to_anchor=(.5, -.2), loc='lower center', ncol=6, frameon=False)
-        fig.suptitle(f'{title}, seed {seed}: per-output circuits, K = 1..{SWEEP_K} (dashed: MINAR library scores)')
+        fig.suptitle(f'{title}, seed {seed}: per-output circuits, K = 1..{SWEEP_K}')
         fig.tight_layout()
         os.makedirs(os.path.dirname(out_prefix), exist_ok=True)
         for ext in ['png', 'pdf']:
@@ -279,45 +249,30 @@ def main():
     S_eval, S_score = ParallelSetup(cpu), ParallelSetup(dev)
     models_eval, models_score = load_models('parallel', args.seeds, cpu), load_models('parallel', args.seeds, dev)
 
-    def published(seed):  # the published circuit: joint-loss library EAP-IG, K = 11 (scores cached by verify_parallel)
-        G = scored_graph(S_eval, models_eval[seed], p('scored', f'final_seed{seed}.pt'), ['EAP-IG-lib'])
-        return set(OrderedCircuit(models_eval[seed], G, 11, 'EAP-IG-lib', greedy_order(G, 'EAP-IG-lib')).edges)
-
     os.makedirs(p('results'), exist_ok=True)
-    rows, sweep = analyze_per_output(S_eval, S_score, models_eval, models_score, p('scored'), reference=published,
-                                     partial=p('results', 'per_output_partial.json'))
+    partial = p('results', 'per_output_partial.json')
+    rows, sweep = analyze_per_output(S_eval, S_score, models_eval, models_score, p('scored'), partial=partial)
     json.dump(rows, open(p('results', 'per_output_circuits.json'), 'w'), indent=1)
     json.dump(sweep, open(p('results', 'per_output_sweep.json'), 'w'), indent=1)
+    if os.path.exists(partial):  # complete: a later run (e.g. after rescoring) starts afresh
+        os.remove(partial)
     plot_sweeps(sweep, args.seeds, p('figures', 'per_output_sweep'), 'Parallel BF + BFS')
-    # the published circuit itself, for comparison
-    pub = []
-    for s in args.seeds:
-        C = SetCircuit(models_eval[s], build_parallel_graph(models_eval[s]), published(s))
-        (sp, acc), _ = S_eval.circuit_metrics(C)
-        pub.append((s, C.number_of_edges(), sp, acc, shortcut_indicators(C)))
     if 0 in models_eval:
         G = per_output_graph(S_eval, models_eval[0], p('scored', 'per_output_seed0.pt'), METHODS)
-        for m in ['weight', 'EAP', 'EAP-IG', 'EAP-IG-lib']:
+        for m in ['weight', 'EAP', 'EAP-IG']:
             r = next(x for x in rows if x['seed'] == 0 and x['method'] == m)
-            draw_circuit(SetCircuit(models_eval[0], G, r['union_circuit_edges']), p('figures', f'union_circuit_{m}_seed0'))
+            draw_circuit(edge_circuit(models_eval[0], G, r['union_circuit_edges']), p('figures', f'union_circuit_{m}_seed0'))
     L = ['# Parallel Bellman-Ford + BFS: per-output circuits', '',
          'Final models of `model_progress/parallel/seed_{0..4}`, original test set (both sources node 0), zero corruption. '
          'Each method scores every edge twice, with the SP part (MSE) and the BFS part (BCE) of the joint loss; an SP '
          'circuit is grown from output_sp and a BFS circuit from output_bfs (greedy), each at its smallest sufficient K '
          f'(SP: loss <= model + {EPS_SP}; BFS: accuracy >= model - {EPS_ACC}; every K up to {SWEEP_K}, then steps of '
          f'{COARSE} up to {MAX_K}, * = found by the coarse search, > = not sufficient by K = {MAX_K}). The comparison '
-         'circuit is their union. Textbook scores: `../../eap_fix/TextbookScores.py`; `(lib)`: MINAR library scores. '
+         'circuit is their union. Scores: MINAR (EAP-IG: 20 steps). '
          '"BFS circuit reads x_sp" is the shortcut: output_bfs computed from the distance input.', '',
-         '## Per-output and union circuits', ''] + summary_lines(rows, reference_name='published') + [
-         '', '## Published circuit (joint-loss library EAP-IG, K = 11)', '',
-         '| seed | edges | SP loss | BFS acc | output_bfs <- x_sp | reads x_bfs |', '|---|---|---|---|---|---|']
-    L += [f"| {s} | {e} | {sp:.4f} | {acc:.4f} | {yn(i['bfs_reads_x_sp'])} | {yn(i['uses_x_bfs'])} |" for s, e, sp, acc, i in pub]
+         '## Per-output and union circuits', ''] + summary_lines(rows)
     open(p('results', 'per_output_summary.md'), 'w').write('\n'.join(L) + '\n')
     print('\n'.join(L))
-
-
-def yn(v):
-    return 'yes' if v else 'no'
 
 
 if __name__ == '__main__':

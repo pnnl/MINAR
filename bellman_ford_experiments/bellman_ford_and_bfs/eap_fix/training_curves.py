@@ -1,9 +1,9 @@
 '''
-circuits_parallel.ipynb cells 7-8 (the "grokking" training-curve figure) with the fixed-score circuit.
+circuits_parallel.ipynb cells 7-8 (the "grokking" training-curve figure) with the per-output union circuit.
 
-The circuit is the union of the per-output circuits of the final model found with the textbook (fixed) EAP-IG
-scores (per_output.py: SP circuit grown from output_sp with MSE scores, BFS circuit from output_bfs with BCE scores,
-each at its smallest sufficient K; fixed EAP gives the same circuits). As in the notebook, this fixed edge set is
+The circuit is the union of the per-output circuits of the final model found with the EAP-IG scores
+(per_output.py: SP circuit grown from output_sp with MSE scores, BFS circuit from output_bfs with BCE scores,
+each at its smallest sufficient K; EAP gives the same circuits). As in the notebook, this one edge set is
 evaluated at every saved checkpoint (every 100 epochs) with that checkpoint's weights, on the original test set.
 
 Plotted quantities, as in the notebook except where noted (the MSE curves and the title are left out):
@@ -30,23 +30,23 @@ import torch  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from parallel_graph import BF, ParallelSetup, build_parallel_graph  # noqa: E402
-from per_output import SetCircuit, load_models  # noqa: E402
-from run_parallel_checks import LABEL  # noqa: E402
+from per_output import edge_circuit  # noqa: E402
 
 ETA = 1e-3
 
 
-def curves(S, model, edges, checkpoints):
+def curves(S, edges, checkpoints):
+    '''The circuit `edges` evaluated with the weights of every checkpoint.'''
     b = S.batch
     reach = b.reachable_sp
     n_reach = int(reach.sum())
     mse = torch.nn.MSELoss()
-    C = SetCircuit(model, build_parallel_graph(model), edges)
-    out = {'circuit_loss': [], 'circuit_mse': [], 'circuit_acc': [], 'circuit_l1': []}
     m = ParallelSetup.model(checkpoints[0], 'cpu')
+    C = edge_circuit(m, build_parallel_graph(m), edges)
+    out = {'circuit_loss': [], 'circuit_mse': [], 'circuit_acc': [], 'circuit_l1': []}
     for ck in checkpoints:
-        m.load_state_dict(ck)
-        C.model_state_dict = ck
+        m.load_state_dict(ck)     # the circuit runs C.model = m with this checkpoint's weights; Circuit.forward
+        C.model_state_dict = ck   # restores C.model_state_dict after masking, so keep it equal to the checkpoint
         with torch.no_grad():
             o = C.forward(b)
         loss, acc = S.metrics(o)
@@ -97,14 +97,13 @@ def main():
     torch.set_num_threads(4)
     S = ParallelSetup(torch.device('cpu'))
     rows = json.load(open(os.path.join(HERE, 'results', 'per_output_circuits.json')))
-    models = load_models('parallel', args.seeds, 'cpu')
     for s in args.seeds:
         r = next(x for x in rows if x['seed'] == s and x['method'] == args.method)
         edges = [tuple(e) for e in r['union_circuit_edges']]
         d = os.path.join(BF, 'model_progress', 'parallel', f'seed_{s}')
         hist = {k: torch.load(os.path.join(d, f'{k}.pt')).detach().cpu() for k in ['test_losses', 'mse_losses', 'l1_regs', 'test_accs']}
         ckpts = torch.load(os.path.join(d, 'model_checkpoints.pt'), map_location='cpu')
-        c = curves(S, models[s], edges, ckpts)
+        c = curves(S, edges, ckpts)
         json.dump({'seed': s, 'method': args.method, 'edges': edges, **c},
                   open(os.path.join(HERE, 'results', f'training_curves_seed_{s}.json'), 'w'))
         plot(s, args.method, len(edges), hist, c, os.path.join(HERE, 'figures', 'training_curves', f'parallel_circuit_grokking_seed_{s}'))

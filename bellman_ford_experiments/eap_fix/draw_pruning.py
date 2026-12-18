@@ -1,11 +1,10 @@
 '''
-circuits_bellman_ford.ipynb cells 12-15 (the pruning figures) with the textbook (fixed) scores.
+circuits_bellman_ford.ipynb cells 12-15 (the pruning figures).
 
 Main Bellman-Ford model, seed 0, checkpoints of epochs 1000, 2000 and 3000 (checkpoint index epoch // 100 - 1, as in
-the notebook and part 2b). At each, the minimal circuit is the smallest sufficient greedy circuit for the fixed
-score (part 2b of run_bf_checks.py: smallest K whose circuit loss is within 1e-3 of the model loss; read from
-results/circuit_sizes.json). The notebook instead used library EAP-IG with its own find_best_K (the last K that
-improves the loss by more than 1e-3, up to 100).
+the notebook and part 2b). At each, the minimal circuit is the smallest sufficient greedy circuit for the score
+(part 2b of run_bf_checks.py: smallest K whose circuit loss is within 1e-3 of the model loss; read from
+results/circuit_sizes.json).
 
 Styling as in the notebook: edge colour = weight on the scale of the final circuit's largest |weight|; nodes and
 edges that are also in the final (K = 10) circuit are bold, the 8-edge spine is kept straight. A label-free
@@ -25,8 +24,9 @@ import networkx as nx  # noqa: E402
 import torch  # noqa: E402
 from matplotlib import colors  # noqa: E402
 
-from run_bf_checks import BF, CHECK_EPOCHS, OrderedCircuit, Setup, greedy_order, p, scored_graph  # noqa: E402
-from TextbookScores import build_bf_graph  # noqa: E402
+from run_bf_checks import BF, CHECK_EPOCHS, Setup, ordered_circuit, p, scored_graph, sorted_graph  # noqa: E402
+from bf_graph import build_bf_graph  # noqa: E402
+from MINAR import greedy_order  # noqa: E402
 
 SEED = 0
 NAMES = {'edge_attr': 'edge_weight', 'input.0': 'x', 'convs.1.up_mlp.lins.1.0': 'output'}
@@ -41,7 +41,7 @@ def rename(n):
 
 
 def draw(C, final_nodes, final_edges, vmax, out, poster=False):
-    C = nx.relabel_nodes(nx.DiGraph(C), NAMES)
+    C = nx.relabel_nodes(sorted_graph(C), NAMES)
     layer = nx.get_node_attributes(C, 'layer')
     w = nx.get_edge_attributes(C, 'weight')
     A = nx.nx_agraph.to_agraph(C)
@@ -95,16 +95,16 @@ def main():
         r = next(x for x in sizes if x['seed'] == SEED and x['epoch'] == epoch and x['method'] == m)
         model = S.model(ckpts[epoch // 100 - 1])
         G = scored_graph(S, model, f'seed{SEED}_epoch{epoch}', [m])
-        C = OrderedCircuit(model, G, r['K'], m, greedy_order(G, m))
+        C = ordered_circuit(model, G, r['K'], greedy_order(G, m))
         (loss, _), _ = S.circuit_losses(C, S.n_reach)
         assert C.number_of_edges() == r['edges'] and abs(loss - r['circuit_loss']) < 1e-6, (epoch, C.number_of_edges(), loss, r)
-        for e in C.edges:  # the checkpoint's weights (OrderedCircuit keeps G's edge attributes)
+        for e in C.edges:  # the checkpoint's weights (the circuit is a view of G, which is built from the checkpoint)
             C.edges[e]['weight'] = float(G.edges[e]['weight'])
         draw(C, final_nodes, final_edges, vmax, os.path.join(out_dir, f'bellman_ford_circuit_epoch_{epoch}_seed_{SEED}_{m}'))
         draw(C, final_nodes, final_edges, vmax, os.path.join(out_dir, f'poster_bellman_ford_circuit_epoch_{epoch}_seed_{SEED}_{m}'),
              poster=True)
         shared = len({(rename(u), rename(v)) for u, v in C.edges} & final_edges)
-        print(f'epoch {epoch}: fixed {m} K = {r["K"]}, {C.number_of_edges()} edges, {C.number_of_nodes()} nodes, circuit loss '
+        print(f'epoch {epoch}: {m} K = {r["K"]}, {C.number_of_edges()} edges, {C.number_of_nodes()} nodes, circuit loss '
               f'{loss:.4f} (model {r["model_loss"]:.4f}); {shared}/{len(final_edges)} final-circuit edges', flush=True)
 
 

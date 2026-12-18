@@ -1,7 +1,7 @@
 '''
 Closed form of the parallel model's union circuit, and the BFS threshold it implements (default: seed 0).
 
-The union circuit (per_output.py, fixed EAP-IG) is one chain per layer, plus one extra layer-1 unit S that reads the
+The union circuit (per_output.py, EAP-IG) is one chain per layer, plus one extra layer-1 unit S that reads the
 node's own layer-0 output:
     layer 0:  x_sp(u), w_uv -> A0 -> B0 --min_u--> U0 -> u1          (u1: the layer-0 output channel)
     layer 1:  u1(u), w_uv  -> A1 -> B1 --min_u--> H  (+ residual u1(v))
@@ -35,9 +35,8 @@ import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from parallel_graph import OUT_BFS, OUT_SP, ParallelSetup  # noqa: E402
-from per_output import SetCircuit, load_models  # noqa: E402
-from parallel_graph import build_parallel_graph  # noqa: E402
+from parallel_graph import OUT_BFS, OUT_SP, ParallelSetup, build_parallel_graph  # noqa: E402
+from per_output import edge_circuit, load_models  # noqa: E402
 
 
 def p(*parts):
@@ -144,7 +143,7 @@ def main():
     assert D['rho'] < 0 and all(P[k] > 0 for k in ['B0_g', 'U0_g', 'O0_g', 'B1_g', 'H_g'])
 
     # circuit activations: u1 = ReLU(layer-0 output channel O0), H and S = ReLU(layer-1 up_mlp.lins.0)
-    C = SetCircuit(model, build_parallel_graph(model), edges)
+    C = edge_circuit(model, build_parallel_graph(model), edges)
     acts = {}
     hs = [model.convs[0].register_forward_hook(lambda m, i, o: acts.__setitem__('u1', torch.relu(o[:, n['O0']]))),
           model.convs[1].up_mlp.lins[0].register_forward_hook(lambda m, i, o: acts.__setitem__('h', torch.relu(o)))]

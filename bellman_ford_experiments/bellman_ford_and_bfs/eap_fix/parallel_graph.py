@@ -1,7 +1,7 @@
 '''
 Shared pieces for the parallel Bellman-Ford + BFS model MinAggGNN(2, 8, 2, 2, edge_dim=1): the notebooks'
-computation graph (with textbook EAP / EAP-IG from ../../eap_fix/TextbookScores.py), the test / corrupted
-data, the joint loss, cached scoring, evaluation and the shortcut indicators.
+computation graph (a MINAR `ComputationGraph`; scores from `calculate_scores`), the test / corrupted data, the
+joint loss, cached scoring, evaluation and the shortcut indicators.
 
 Data fields: x = [x_sp, x_bfs], with node 0 the source of both algorithms. The test data has a single `reachable`
 mask (nodes within 2 hops of node 0); `with_masks` copies it to `reachable_sp` (the SP loss mask) and
@@ -18,22 +18,21 @@ import torch_geometric as pyg
 HERE = os.path.dirname(os.path.abspath(__file__))
 BF = os.path.abspath(os.path.join(HERE, '..', '..'))          # bellman_ford_experiments/
 ROOT = os.path.abspath(os.path.join(BF, '..'))
-sys.path.insert(0, os.path.join(BF, 'eap_fix'))
 sys.path.insert(0, BF)
 sys.path.insert(0, ROOT)
-from run_bf_checks import OrderedCircuit, greedy_order  # noqa: E402,F401  (heap greedy + first-K circuits)
-from TextbookScores import BFComputationGraph  # noqa: E402
+from MINAR import ComputationGraph  # noqa: E402
 from model.CustomLosses import JointLoss, MultiplicativeLoss  # noqa: E402
 from model.MinAggGNN import MinAggGNN  # noqa: E402
 
 OUT_SP, OUT_BFS = 'convs.1.up_mlp.lins.1.0', 'convs.1.up_mlp.lins.1.1'
 X_SP, X_BFS = {'input.0', 'input_self.0'}, {'input.1', 'input_self.1'}
 INPUTS = X_SP | X_BFS | {'edge_attr'}
+IG_STEPS = 20
 
 
 def build_parallel_graph(model):
-    '''circuits_parallel.ipynb / parallel_seeds.ipynb `load_circuit` graph, as a BFComputationGraph.'''
-    G = BFComputationGraph(model)
+    '''circuits_parallel.ipynb / parallel_seeds.ipynb `load_circuit` graph.'''
+    G = ComputationGraph(model)
     G.add_inputs({'edge_attr': [1, model.convs[0].agg_mlp.lins[0].weight[:, -1]],
                   'input_self.0': [3, model.convs[0].up_mlp.lins[0].weight[:, -2]],
                   'input_self.1': [3, model.convs[0].up_mlp.lins[0].weight[:, -1]]})
@@ -114,7 +113,7 @@ def scored_graph(S, model, cache_path, methods):
             continue
         if m not in cache:
             t = time.time()
-            kwargs = {'steps': 20} if m.startswith('EAP-IG') else {}
+            kwargs = {'steps': IG_STEPS} if m == 'EAP-IG' else {}
             G.calculate_scores(S.test, S.corr, S.joint, which=m, key=m, **kwargs)
             cache[m] = {e: G.edges[e][m] for e in G.edges}
             os.makedirs(os.path.dirname(cache_path), exist_ok=True)
@@ -137,7 +136,3 @@ def shortcut_indicators(C):
             'sp_reads_x_bfs': bool(anc_sp & X_BFS),
             'hidden_sp': len(hidden_sp), 'hidden_bfs': len(hidden_bfs),
             'hidden_shared': len(hidden_sp & hidden_bfs)}
-
-
-def jaccard(a, b):
-    return len(a & b) / len(a | b) if a | b else 1.0

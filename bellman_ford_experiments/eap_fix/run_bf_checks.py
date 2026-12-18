@@ -1,17 +1,19 @@
 '''
-Bellman-Ford circuits with textbook EAP / EAP-IG vs MINAR's library scores (seeds 0-4, GPU).
+Bellman-Ford circuits (seeds 0-4, GPU if available) for the score methods weight, weight_grad, EAP and EAP-IG.
 
-  part 1  correct circuit: K=10 circuits of the final models (circuits_bellman_ford.ipynb /
-          bellman_ford_seeds.ipynb): edges, circuit / ablated test loss, overlap with the published
-          circuit (EAP-IG-lib, K=10), the hand-identified seed-0 spine, smallest sufficient K
-  part 2a K sweep K=1..20 (circuits_bellman_ford.ipynb cells 16-17)
+  part 1  correct circuit: K = 10 circuits of the final models (circuits_bellman_ford.ipynb /
+          bellman_ford_seeds.ipynb): edges, circuit / ablated test loss, the hand-identified seed-0 spine,
+          smallest sufficient K
+  part 2a K sweep K = 1..20 (circuits_bellman_ford.ipynb cells 16-17)
   part 2b circuit sizes over training at epochs 1000/2000/3000 (circuit_sizes.ipynb)
 
-Scores are cached in scored/, results go to results/*.json + results/summary.md, figures to figures/.
-Greedy circuits are nested, so each (graph, method) greedy order is computed once with the heap greedy of
-greedy.py and `OrderedCircuit` takes its first K edges (verify_bf.py checks this equals MINAR's Circuit).
+Scores are MINAR's (`ComputationGraph.calculate_scores`, zero corruption of x and the edge weights, MSE loss,
+each test graph scored separately, |sum over graphs| / total nodes, EAP-IG with 20 steps), cached in scored/.
+Results go to results/*.json + results/summary.md, figures to figures/. Greedy circuits are nested, so each
+(graph, method) greedy order is computed once (MINAR `greedy_order`) and `Circuit(..., order=order, K=K)` takes
+its first K edges (verify_bf.py checks this equals the greedy `Circuit(..., K=K)`).
 
-    python run_bf_checks.py [--parts 1 2a 2b] [--seeds 0 1 2 3 4]
+    python run_bf_checks.py [--parts 1 2a 2b] [--seeds 0 1 2 3 4] [--fresh]
 '''
 import argparse
 import json
@@ -28,28 +30,16 @@ import torch  # noqa: E402
 import torch_geometric as pyg  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BF = os.path.abspath(os.path.join(HERE, '..'))
 sys.path.insert(0, HERE)
-sys.path.insert(0, BF)
-from TextbookScores import build_bf_graph  # noqa: E402  (also puts the repository root on sys.path)
-from MINAR.ComputationGraph import Circuit  # noqa: E402
-from greedy import greedy_edge_order  # noqa: E402
+from bf_graph import BF, build_bf_graph  # noqa: E402  (also puts the repository root on sys.path)
+from MINAR import Circuit, greedy_order  # noqa: E402
 from model.CustomLosses import MultiplicativeLoss  # noqa: E402
 from model.MinAggGNN import MinAggGNN  # noqa: E402
 
-METHODS = ['weight', 'weight_grad', 'EAP', 'EAP-IG', 'weight_grad-lib', 'EAP-lib', 'EAP-IG-lib']
-# '-graphnorm': each graph's score / its node count, averaged over graphs (MINAR before commit 72d21b1), which is
-# what circuit_sizes.ipynb's saved output used; everything else: sum over graphs / total nodes (current MINAR)
-GRAPHNORM = '-graphnorm'
-NOTEBOOK_SIZE_METHODS = {'weight_grad-lib-graphnorm': 'weight_grad', 'EAP-IG-lib-graphnorm': 'EAP-IG'}
-SIZE_METHODS = ['weight', 'weight_grad', 'EAP', 'EAP-IG', 'weight_grad-lib', 'EAP-lib', 'EAP-IG-lib'] + list(NOTEBOOK_SIZE_METHODS)
-LABEL = {'weight': 'Weight', 'weight_grad': 'Weight Grad', 'EAP': 'EAP', 'EAP-IG': 'EAP-IG',
-         'weight_grad-lib': 'Weight Grad (lib)', 'EAP-lib': 'EAP (lib)', 'EAP-IG-lib': 'EAP-IG (lib)',
-         'weight_grad-lib-graphnorm': 'Weight Grad (lib, notebook norm.)', 'EAP-IG-lib-graphnorm': 'EAP-IG (lib, notebook norm.)'}
-STYLE = {'weight': ('C0', '-', 'o'), 'weight_grad': ('C1', '-', 's'), 'EAP': ('C2', '-', '^'), 'EAP-IG': ('C3', '-', 'D'),
-         'weight_grad-lib': ('C1', ':', 's'), 'EAP-lib': ('C2', '--', '^'), 'EAP-IG-lib': ('C3', '--', 'D'),
-         'weight_grad-lib-graphnorm': ('C7', ':', 's'), 'EAP-IG-lib-graphnorm': ('C7', '--', 'D')}
-REFERENCE = 'EAP-IG-lib'  # the published circuit (K=10)
+METHODS = ['weight', 'weight_grad', 'EAP', 'EAP-IG']
+LABEL = {'weight': 'Weight', 'weight_grad': 'Weight Grad', 'EAP': 'EAP', 'EAP-IG': 'EAP-IG'}
+STYLE = {'weight': ('C0', '-', 'o'), 'weight_grad': ('C1', '-', 's'), 'EAP': ('C2', '-', '^'), 'EAP-IG': ('C3', '-', 'D')}
+IG_STEPS = 20
 SPINE_SEED0 = ['input.0', 'convs.0.agg_mlp.lins.0.58', 'convs.0.agg_mlp.lins.1.17', 'convs.0.up_mlp.lins.0.14',
                'convs.0.up_mlp.lins.1.2', 'convs.1.agg_mlp.lins.0.5', 'convs.1.agg_mlp.lins.1.55',
                'convs.1.up_mlp.lins.0.5', 'convs.1.up_mlp.lins.1.0']
@@ -60,24 +50,9 @@ def p(*parts):
     return os.path.join(HERE, *parts)
 
 
-class OrderedCircuit(Circuit):
-    '''MINAR Circuit (greedy, pruned) whose greedy edges are the first K of a precomputed greedy order.'''
-    def __init__(self, model, G, K, key, order):
-        self._order = order
-        super().__init__(model, G, K=K, key=key)
-
-    def _build_circuit_greedy(self, K, sorted_edges):
-        self.layers[-1] = list(set(self.G.layers[-1]))
-        edges = self._order[:K]
-        for u, _ in edges:
-            layer = self.G.nodes[u]['layer']
-            if u not in self.layers[layer]:
-                self.layers[layer].append(u)
-        return set(edges)
-
-
-def greedy_order(G, key):
-    return greedy_edge_order(G, sorted(nx.get_edge_attributes(G, key).items(), key=lambda it: abs(it[1]), reverse=True))
+def ordered_circuit(model, G, K, order):
+    '''MINAR greedy circuit (pruned) with K edges: the first K edges of the precomputed greedy `order`.'''
+    return Circuit(model, G, K=K, order=order)
 
 
 class Setup:
@@ -127,10 +102,8 @@ def scored_graph(S, model, tag, methods):
             continue
         if m not in cache:
             t = time.time()
-            kwargs = {'steps': 20} if m.startswith('EAP-IG') else {}
-            if m.endswith(GRAPHNORM):
-                kwargs['norm'] = 'graphs'
-            G.calculate_scores(S.test, S.corr, S.mse, which=m.removesuffix(GRAPHNORM), key=m, **kwargs)
+            kwargs = {'steps': IG_STEPS} if m == 'EAP-IG' else {}
+            G.calculate_scores(S.test, S.corr, S.mse, which=m, key=m, **kwargs)
             cache[m] = {e: G.edges[e][m] for e in G.edges}
             os.makedirs(p('scored'), exist_ok=True)
             torch.save(cache, path)
@@ -140,12 +113,12 @@ def scored_graph(S, model, tag, methods):
     return G
 
 
-def find_sufficient_K(S, model, G, key, order, max_K=100, eps=1e-3):
+def find_sufficient_K(S, model, G, order, max_K=100, eps=1e-3):
     '''circuit_sizes.ipynb: smallest K whose circuit loss is within eps of the model loss.'''
     model_loss = S.model_loss(model)
     K, best_K, best_edges, circuit_loss = 1, max_K, max_K, np.inf
     while K <= max_K and circuit_loss > model_loss + eps:
-        C = OrderedCircuit(model, G, K, key, order)
+        C = ordered_circuit(model, G, K, order)
         loss = S.circuit_losses(C, S.n_reach)[0][0]
         if loss < circuit_loss:
             circuit_loss, best_K, best_edges = loss, K, C.number_of_edges()
@@ -153,10 +126,6 @@ def find_sufficient_K(S, model, G, key, order, max_K=100, eps=1e-3):
             break
         K += 1
     return best_K, best_edges, circuit_loss, model_loss
-
-
-def jaccard(a, b):
-    return len(a & b) / len(a | b) if a | b else 1.0
 
 
 def part1(S, seeds):
@@ -167,36 +136,43 @@ def part1(S, seeds):
         model = S.model(sd)
         G = scored_graph(S, model, f'final_seed{seed}', METHODS)
         orders = {m: greedy_order(G, m) for m in METHODS}
-        circuits = {m: OrderedCircuit(model, G, 10, m, orders[m]) for m in METHODS}
-        ref = set(circuits[REFERENCE].edges)
         mloss = S.model_loss(model)
         for m in METHODS:
-            C = circuits[m]
+            C = ordered_circuit(model, G, 10, orders[m])
             (cl, cmse), (al, amse) = S.circuit_losses(C, S.n_reach)
-            K, edges, kl, _ = find_sufficient_K(S, model, G, m, orders[m])
+            K, edges, kl, _ = find_sufficient_K(S, model, G, orders[m])
             spine = None
             if seed == 0:
                 spine = sum(C.has_edge(u, v) for u, v in zip(SPINE_SEED0[:-1], SPINE_SEED0[1:]))
             rows.append({'seed': seed, 'method': m, 'K': 10, 'edges': C.number_of_edges(), 'model_loss': mloss,
                          'circuit_loss': cl, 'circuit_mse': cmse, 'ablated_loss': al, 'ablated_mse': amse,
-                         'jaccard_published': jaccard(set(C.edges), ref), 'same_as_published': set(C.edges) == ref,
-                         'edges': C.number_of_edges(), 'circuit_edges': sorted(map(list, C.edges)),
+                         'circuit_edges': sorted(map(list, C.edges)),
                          'spine_edges_in_circuit': spine, 'sufficient_K': K, 'sufficient_edges': edges,
                          'sufficient_loss': kl})
-            print(f"seed {seed} {m:16s} K=10: {C.number_of_edges():2d} edges, circuit {cl:.4f} (model {mloss:.4f}), "
-                  f"ablated {al:.4g}, Jaccard vs published {rows[-1]['jaccard_published']:.2f}"
-                  + (f', spine {spine}/8' if spine is not None else '') + f'; sufficient K {K} ({edges} edges)', flush=True)
+            print(f"seed {seed} {m:12s} K=10: {C.number_of_edges():2d} edges, circuit {cl:.4f} (model {mloss:.4f}), "
+                  f"ablated {al:.4g}" + (f', spine {spine}/8' if spine is not None else '')
+                  + f'; sufficient K {K} ({edges} edges)', flush=True)
         if seed == 0:
-            for m in ['EAP', 'EAP-IG', REFERENCE]:
-                draw_circuit(OrderedCircuit(model, G, 10, m, orders[m]), p('figures', f'circuit_{m}_seed0'))
+            for m in ['EAP', 'EAP-IG']:
+                draw_circuit(ordered_circuit(model, G, 10, orders[m]), p('figures', f'circuit_{m}_seed0'))
     json.dump(rows, open(p('results', 'correct_circuit.json'), 'w'), indent=1)
     return rows
+
+
+def sorted_graph(C):
+    '''Copy of the circuit with nodes and edges in sorted order. The graphviz layout depends on the insertion order,
+    which for a circuit follows set iteration order and so changes between Python processes (string hashing is
+    randomized); sorting makes the drawings reproducible.'''
+    D = nx.DiGraph()
+    D.add_nodes_from(sorted(C.nodes(data=True), key=lambda n: n[0]))
+    D.add_edges_from(sorted(C.edges(data=True), key=lambda e: e[:2]))
+    return D
 
 
 def draw_circuit(C, out):
     '''circuits_bellman_ford.ipynb cell 7 styling.'''
     from matplotlib import colors
-    C = nx.DiGraph(C)
+    C = sorted_graph(C)
     layer = nx.get_node_attributes(C, 'layer')
     nx.relabel_nodes(C, {'edge_attr': 'edge_weight', 'input.0': 'x', 'convs.1.up_mlp.lins.1.0': 'output'}, copy=False)
     layer = {({'edge_attr': 'edge_weight', 'input.0': 'x', 'convs.1.up_mlp.lins.1.0': 'output'}.get(k, k)): v
@@ -230,7 +206,7 @@ def part2a(S, seeds):
         for m in METHODS:
             order = greedy_order(G, m)
             for K in range(1, 21):
-                C = OrderedCircuit(model, G, K, m, order)
+                C = ordered_circuit(model, G, K, order)
                 (cl, cmse), (al, amse) = S.circuit_losses(C, len(S.test))  # cell 16 normalizes by len(test_data)
                 rows.append({'seed': seed, 'method': m, 'K': K, 'edges': C.number_of_edges(), 'nodes': C.number_of_nodes(),
                              'circuit_loss': cl, 'circuit_mse': cmse, 'ablated_loss': al, 'ablated_mse': amse})
@@ -249,7 +225,7 @@ def part2a(S, seeds):
             a.set_xlabel('Edges')
             a.set_ylabel(t)
         fig.legend(bbox_to_anchor=(.5, -.2), loc='lower center', ncol=4, frameon=False)
-        fig.suptitle(f'Bellman-Ford seed {seed}: K = 1..20 (dashed: MINAR library scores)')
+        fig.suptitle(f'Bellman-Ford seed {seed}: K = 1..20')
         fig.tight_layout()
         for ext in ['png', 'pdf']:
             fig.savefig(p('figures', f'k_sweep_seed{seed}.{ext}'), dpi=200, bbox_inches='tight')
@@ -261,11 +237,9 @@ def part2b(S, seeds, fresh=False):
     '''Rows already in results/circuit_sizes.json are reused unless `fresh`; only missing (seed, epoch, method) run.'''
     path = p('results', 'circuit_sizes.json')
     rows = [] if fresh or not os.path.exists(path) else json.load(open(path))
-    for x in rows:  # rows from before the max-K flag existed
-        x.setdefault('hit_max_K', x['K'] == 100 and x['circuit_loss'] > x['model_loss'] + 1e-3)
     done = {(x['seed'], x['epoch'], x['method']) for x in rows}
     for seed in seeds:
-        todo = {e: [m for m in SIZE_METHODS if (seed, e, m) not in done] for e in CHECK_EPOCHS}
+        todo = {e: [m for m in METHODS if (seed, e, m) not in done] for e in CHECK_EPOCHS}
         if not any(todo.values()):
             continue
         ckpts = torch.load(os.path.join(BF, 'model_progress', 'bellman_ford', f'seed_{seed}', 'model_checkpoints.pt'),
@@ -277,7 +251,7 @@ def part2b(S, seeds, fresh=False):
             G = scored_graph(S, model, f'seed{seed}_epoch{epoch}', todo[epoch])
             for m in todo[epoch]:
                 max_K = 100
-                K, edges, loss, mloss = find_sufficient_K(S, model, G, m, greedy_order(G, m), max_K=max_K)
+                K, edges, loss, mloss = find_sufficient_K(S, model, G, greedy_order(G, m), max_K=max_K)
                 hit_max = K == max_K and loss > mloss + 1e-3
                 rows.append({'seed': seed, 'epoch': epoch, 'method': m, 'K': K, 'edges': edges, 'circuit_loss': loss,
                              'model_loss': mloss, 'hit_max_K': hit_max})
@@ -288,7 +262,7 @@ def part2b(S, seeds, fresh=False):
             json.dump(rows, open(path, 'w'), indent=1)  # save after each checkpoint so an interrupted run can resume
     plt.rcParams.update({'font.size': 13, 'font.family': 'serif', 'lines.linewidth': 2})
     fig, ax = plt.subplots(figsize=(6.5, 4))
-    for m in SIZE_METHODS:
+    for m in METHODS:
         c, ls, mk = STYLE[m]
         Y = np.array([[next(x['edges'] for x in rows if x['seed'] == s and x['epoch'] == e and x['method'] == m)
                        for e in CHECK_EPOCHS] for s in seeds])
@@ -306,70 +280,44 @@ def part2b(S, seeds, fresh=False):
     return rows
 
 
-def notebook_circuit_sizes():
-    '''circuit_sizes.ipynb saved output: {(seed, method, epoch): (K, edges, loss)}.'''
-    nb = json.load(open(os.path.join(BF, 'bellman_ford', 'circuit_sizes.ipynb'), encoding='utf8'))
-    out = {}
-    for c in nb['cells']:
-        for o in c.get('outputs', []):
-            for line in ''.join(o.get('text', [])).splitlines():
-                if line.startswith('Seed:'):
-                    f = dict(x.split(': ') for x in line.split(', '))
-                    out[(int(f['Seed']), f['Score Method'], int(f['Epoch']))] = (
-                        int(f['Best K']), int(f['Best Edges']), float(f['Circuit Loss']))
-    return out
-
-
 def summary():
-    L = ['# Bellman-Ford: textbook vs library EAP / EAP-IG', '',
-         'Textbook scores: `TextbookScores.py` (|.| taken after summing over the test graphs); `-lib`: MINAR library scores, as in the notebooks. '
-         'Zero corruption of x and edge weights, MSE loss, 250 test graphs, greedy circuits.', '']
+    L = ['# Bellman-Ford circuits', '',
+         'Scores: MINAR weight, weight_grad, EAP and EAP-IG (20 steps), zero corruption of x and the edge weights, '
+         'MSE loss, the 250 test graphs, |sum over graphs| / total nodes. Greedy circuits.', '']
     if os.path.exists(p('results', 'correct_circuit.json')):
         R = json.load(open(p('results', 'correct_circuit.json')))
         L += ['## 1. K = 10 circuits of the final models', '',
-              f'Published circuit = `{REFERENCE}` at K = 10. Loss = multiplicative test loss / reachable nodes. '
+              'Loss = multiplicative test loss / reachable nodes. '
               'Spine = the 8 edges of the hand-identified seed-0 path x -> ... -> output.', '',
-              '| method | edges | circuit loss (mean over seeds) | model loss | ablated loss (median) | Jaccard vs published (per seed) | identical (seeds) | seed-0 spine | smallest sufficient K (per seed) |',
-              '|---|---|---|---|---|---|---|---|---|']
+              '| method | edges | circuit loss (mean over seeds) | model loss | ablated loss (median) | seed-0 spine | smallest sufficient K (per seed) |',
+              '|---|---|---|---|---|---|---|']
         for m in METHODS:
             r = [x for x in R if x['method'] == m]
-            jac = ', '.join(f"{x['jaccard_published']:.2f}" for x in r)
             L.append(f"| {LABEL[m]} | {', '.join(str(x['edges']) for x in r)} | {np.mean([x['circuit_loss'] for x in r]):.4f} | "
                      f"{np.mean([x['model_loss'] for x in r]):.4f} | {np.median([x['ablated_loss'] for x in r]):.4g} | "
-                     f"{jac} | "
-                     f"{sum(x['same_as_published'] for x in r)}/{len(r)} | "
                      f"{next((x['spine_edges_in_circuit'] for x in r if x['seed'] == 0), '-')}/8 | "
                      f"{', '.join(str(x['sufficient_K']) for x in r)} |")
-        L.append('')
+        seeds = sorted({x['seed'] for x in R})
+        circ = {(x['seed'], x['method']): {tuple(e) for e in x['circuit_edges']} for x in R}
+        same = [m for m in METHODS if all(circ[(s, m)] == circ[(s, 'EAP-IG')] for s in seeds)]
+        L += ['', f"Methods whose K = 10 circuit equals the EAP-IG circuit on every seed: {', '.join(LABEL[m] for m in same)}.", '']
     if os.path.exists(p('results', 'circuit_sizes.json')):
         R = json.load(open(p('results', 'circuit_sizes.json')))
-        seeds = sorted({x['seed'] for x in R})
         L += ['## 2b. Smallest sufficient circuit over training (edges; mean [min-max] over seeds)', '',
               '| method | ' + ' | '.join(f'epoch {e}' for e in CHECK_EPOCHS) + ' |', '|---|' + '---|' * len(CHECK_EPOCHS)]
-        for m in SIZE_METHODS:
+        for m in METHODS:
             cells = []
             for e in CHECK_EPOCHS:
                 v = [x['edges'] for x in R if x['method'] == m and x['epoch'] == e]
                 cells.append(f'{np.mean(v):.1f} [{min(v)}-{max(v)}]')
             L.append(f'| {LABEL[m]} | ' + ' | '.join(cells) + ' |')
-        nb = notebook_circuit_sizes()
-        same, diff = 0, []
-        for x in R:
-            ref = nb.get((x['seed'], NOTEBOOK_SIZE_METHODS.get(x['method']), x['epoch']))
-            if ref is None:
-                continue
-            if (x['K'], x['edges']) == ref[:2] and abs(x['circuit_loss'] - ref[2]) < 1e-3:
-                same += 1
-            else:
-                diff.append(f"seed {x['seed']} {x['method']} epoch {x['epoch']}: K {x['K']} / {x['edges']} edges / "
-                            f"{x['circuit_loss']:.4f} (notebook {ref[0]} / {ref[1]} / {ref[2]:.4f})")
-        L += ['', f'Notebook reproduction (`-graphnorm` rows = MINAR library scores with the per-graph normalization '
-              f'circuit_sizes.ipynb was run with): {same}/{same + len(diff)} rows identical in K, edges and loss.']
-        L += [f'- {d}' for d in diff]
+        hit = [x for x in R if x.get('hit_max_K')]
+        L += ['', f'Rows without a sufficient circuit up to K = 100: {len(hit)}.']
+        L += [f"- seed {x['seed']} {x['method']} epoch {x['epoch']}" for x in hit]
         L.append('')
     if os.path.exists(p('results', 'k_sweep.json')):
         R = json.load(open(p('results', 'k_sweep.json')))
-        L += ['## 2a. K sweep', '', 'Figures: `figures/k_sweep_seed{s}`. Circuit loss at K = 10 (loss / test graphs, as in '
+        L += ['## 2a. K sweep', '', 'Figures: `figures/k_sweep_seed{s}`. Circuit loss (loss / test graphs, as in '
               'cell 16), mean over seeds:', '',
               '| method | ' + ' | '.join(f'K={k}' for k in [5, 10, 15, 20]) + ' |', '|---|---|---|---|---|']
         for m in METHODS:
