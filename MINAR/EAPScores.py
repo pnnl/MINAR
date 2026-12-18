@@ -199,9 +199,14 @@ def _abs_group_sums(terms: list, weight: Optional[Tensor] = None,
     x_{t,n}^\top g_{t,n}` (times `weight.T` elementwise, if given). Returns `(sum_b |S_b|, sum_b S_b)`, both
     `[in, out]` on the device of the rows.
 
-    Memory is bounded: the groups are processed in consecutive chunks whose `[groups, in, out]` accumulator
-    plus zero-padded `[groups, max rows per group, in + out]` dense rows take at most `chunk_bytes` (default
-    `PER_SAMPLE_CHUNK_BYTES`; a single group is always processed, whatever its size).
+    `S_b` sums over all rows of group `b`, whichever call they come from, so the rows of all calls are
+    concatenated and sorted by group once. Each chunk of groups is then laid out densely (`[groups, rows, in]`
+    and `[groups, rows, out]`) and its `S_b` is a single batched matrix product. When every group of the chunk
+    has the same number of rows (e.g. one group per node: one row per call), the sorted rows are reshaped
+    without padding; otherwise they are zero-padded (`to_dense_batch`).
+
+    Memory is bounded: a chunk's `[groups, in, out]` accumulator plus its dense rows take at most
+    `chunk_bytes` (default `PER_SAMPLE_CHUNK_BYTES`; a single group is always processed, whatever its size).
     '''
     chunk_bytes = PER_SAMPLE_CHUNK_BYTES if chunk_bytes is None else chunk_bytes
     x0, g0 = terms[0][0], terms[0][1]
@@ -210,49 +215,43 @@ def _abs_group_sums(terms: list, weight: Optional[Tensor] = None,
     w = None if weight is None else weight.detach().T.to(device)
     total = torch.zeros(n_in, n_out, device=device, dtype=dtype)
     signed = torch.zeros(n_in, n_out, device=device, dtype=dtype)
-    prepared = []
+    xs, gs, idxs = [], [], []
     for x, g, index in terms:
         index = index.to(device=device, dtype=torch.long)
         if index.shape[0] != x.shape[0]:
             raise ValueError(f'graph_index_fn returned {index.shape[0]} group ids for {x.shape[0]} rows')
-        if x.shape[0] == 0:
-            continue
-        if bool((index < 0).any()):
-            raise ValueError('graph_index_fn returned a negative group id')
-        if index.shape[0] > 1 and not bool((index[1:] >= index[:-1]).all()):  # rows grouped (to_dense_batch)
-            order = torch.argsort(index, stable=True)
-            x, g, index = x[order], g[order], index[order]
-        prepared.append((x, g, index))
-    if not prepared:
+        if x.shape[0]:
+            xs.append(x), gs.append(g), idxs.append(index)
+    if not xs:
         return total, signed
-    num_groups = max(int(index[-1]) + 1 for _, _, index in prepared)
-    counts = [torch.bincount(index, minlength=num_groups).cpu() for _, _, index in prepared]
-    ptrs = [torch.cat([torch.zeros(1, dtype=torch.long), c.cumsum(0)]).tolist() for c in counts]
-    max_count = torch.stack(counts).max(0).values.tolist()
+    index = torch.cat(idxs)
+    if bool((index < 0).any()):
+        raise ValueError('graph_index_fn returned a negative group id')
+    order = torch.argsort(index, stable=True)
+    x, g, index = torch.cat(xs)[order], torch.cat(gs)[order], index[order]
+    del xs, gs, idxs, order
+    counts = torch.bincount(index).cpu()
+    num_groups = counts.shape[0]
+    ptr = torch.cat([torch.zeros(1, dtype=torch.long), counts.cumsum(0)]).tolist()
 
     elt = x0.element_size()
-    per_group, per_row = n_in * n_out * elt, (n_in + n_out) * elt
-    chunks, b0, rows = [], 0, 0  # (first group, end group, max rows per group)
-    for b, n in enumerate(max_count):
-        if b > b0 and (b + 1 - b0) * (per_group + max(rows, n) * per_row) > chunk_bytes:
-            chunks.append((b0, b, rows))
-            b0, rows = b, 0
-        rows = max(rows, n)
-    chunks.append((b0, num_groups, rows))
-
-    for b0, b1, rows in chunks:
-        if rows == 0:
+    rows_bound = int(counts.max())
+    step = max(1, chunk_bytes // (n_in * n_out * elt + rows_bound * (n_in + n_out) * elt))
+    for b0 in range(0, num_groups, step):
+        b1 = min(b0 + step, num_groups)
+        s, e = ptr[b0], ptr[b1]
+        if s == e:
             continue
-        acc = torch.zeros(b1 - b0, n_in, n_out, device=device, dtype=dtype)
-        for (x, g, index), ptr in zip(prepared, ptrs):
-            s, e = ptr[b0], ptr[b1]
-            if s == e:
-                continue
+        c = counts[b0:b1]
+        rows = int(c.max())
+        if bool((c == rows).all()):  # every group has `rows` rows: the sorted rows are already dense
+            x_dense, g_dense = x[s:e].view(b1 - b0, rows, n_in), g[s:e].view(b1 - b0, rows, n_out)
+        else:
             local = index[s:e] - b0
-            x_dense, _ = pyg.utils.to_dense_batch(x[s:e], local, batch_size=b1 - b0, max_num_nodes=rows)
-            g_dense, _ = pyg.utils.to_dense_batch(g[s:e], local, batch_size=b1 - b0, max_num_nodes=rows)
-            acc.baddbmm_(x_dense.transpose(1, 2), g_dense)
-            del x_dense, g_dense
+            x_dense = pyg.utils.to_dense_batch(x[s:e], local, batch_size=b1 - b0, max_num_nodes=rows)[0]
+            g_dense = pyg.utils.to_dense_batch(g[s:e], local, batch_size=b1 - b0, max_num_nodes=rows)[0]
+        acc = torch.bmm(x_dense.transpose(1, 2), g_dense)
+        del x_dense, g_dense
         if w is not None:
             acc *= w
         total += acc.abs().sum(0)

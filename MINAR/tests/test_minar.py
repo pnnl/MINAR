@@ -62,7 +62,7 @@ def bf():
 
 
 def build_bf_graph(model):
-    '''The notebooks' computation graph of MinAggGNN(1, 8, 2, 1, edge_dim=1) (eap_fix/TextbookScores.py).'''
+    '''The notebooks' computation graph of MinAggGNN(1, 8, 2, 1, edge_dim=1) (bellman_ford_experiments/eap_fix/bf_graph.py).'''
     G = ComputationGraph(model)
     G.add_inputs({'edge_attr': [1, model.convs[0].agg_mlp.lins[0].weight[:, -1]],
                   'input_self': [3, model.convs[0].up_mlp.lins[0].weight[:, -1]]})
@@ -205,7 +205,7 @@ def ref_greedy_rescan(G, sorted_edges, K):
 
 
 def ref_greedy_connectors(G, key, K=None):
-    '''Destination-membership greedy by rescanning (salsa_clrs_eap_fix/verify_connectors.py).'''
+    '''Destination-membership greedy by rescanning (the rule of new_experiments/pipeline/verify_connectors.py).'''
     addition = [(u, v) for u, v, d in G.edges(data=True) if d.get('addition', False)]
     ranked = [e for e, _ in sorted_edges_by_score(G, key) if not is_addition(G, *e)]
     in_circuit, taken, opened, chosen = set(G.layers[-1]), set(), set(), []
@@ -233,7 +233,7 @@ def ref_greedy_connectors(G, key, K=None):
 
 
 def ref_greedy_from(G, key, root):
-    '''bellman_ford_and_bfs/eap_fix/per_output.greedy_from.'''
+    '''Root-restricted greedy by rescanning: the greedy of the per-output circuits of the parallel model.'''
     import heapq
     sorted_edges = sorted(nx.get_edge_attributes(G, key).items(), key=lambda it: abs(it[1]), reverse=True)
     rank = {e: r for r, (e, _) in enumerate(sorted_edges)}
@@ -346,7 +346,7 @@ def record_inputs(model, modules, data):
 def directional_derivative_errors(model, modules, pairs, loss, n_entries=5, seed=0):
     '''
     Worst relative error between EAP[i, j] and d/dt L(out_corr, model(x)) at t = 0 when, at every call t of the
-    module, its output j gets + t * w_ji * (z'_{t,i} - z_{t,i}) (eap_fix/verify_bf.py check 1, per call).
+    module, its output j gets + t * w_ji * (z'_{t,i} - z_{t,i}) (bellman_ford_experiments/eap_fix/verify_bf.py check 1, per call).
     '''
     g = torch.Generator().manual_seed(seed)
     worst = 0.0
@@ -408,7 +408,7 @@ def test_eap_ig_one_step_equals_eap():
 def test_eap_ig_is_average_of_path_gradients():
     '''
     EAP-IG(m) == (z' - z)^T mean_k g_k * W^T with g_k = dL/d(module output) at x' + k/m (x - x'), k = 1..m,
-    computed independently here with full backward hooks (as the SALSA-CLRS / sequence-alignment forks).
+    computed independently here with full backward hooks (as the SALSA-CLRS / sequence-alignment experiments originally did).
     '''
     model, clean, corr, _, _ = bf()
     mods = build_bf_graph(model).modules
@@ -635,6 +635,41 @@ def test_per_sample_groups_chunked():
         EAPScores.PER_SAMPLE_CHUNK_BYTES = old
 
 
+def test_abs_group_sums_matches_naive():
+    '''_abs_group_sums equals the explicit S_b = sum_t sum_{n in b} x_n^T g_n, for one row per group (the dense
+    fast path), uneven and unsorted groups, groups absent from some calls, empty calls, and any chunk budget.'''
+    gen = torch.Generator().manual_seed(0)
+    n_in, n_out, G = 5, 4, 9
+    W = torch.randn(n_out, n_in, generator=gen, dtype=torch.float64)
+
+    def naive(terms, weight):
+        S = torch.zeros(G, n_in, n_out, dtype=torch.float64)
+        for x, g, idx in terms:
+            for n in range(x.shape[0]):
+                S[idx[n]] += torch.outer(x[n], g[n])
+        if weight is not None:
+            S = S * weight.T
+        return S.abs().sum(0), S.sum(0)
+
+    def call(index):
+        index = torch.as_tensor(index, dtype=torch.long)
+        return (torch.randn(len(index), n_in, generator=gen, dtype=torch.float64),
+                torch.randn(len(index), n_out, generator=gen, dtype=torch.float64), index)
+
+    per_row = [call(range(G)) for _ in range(3)]                       # per node: one row per group, every call
+    mixed = per_row[:1] + [call([3, 0, 0, 7, 3, 3, 8, 1]),             # unsorted, uneven, groups missing
+                           call([]),                                   # an empty call
+                           call([2, 2, 2, 2, 5]),                      # only two groups
+                           call(list(range(G - 1)))]                   # one row per group, but G-1 groups
+    for terms in (per_row, mixed):
+        for weight in (None, W):
+            ref_abs, ref_sum = naive(terms, weight)
+            for budget in (None, 1, 600, 3000):  # default; one group per chunk; a few groups per chunk
+                got_abs, got_sum = EAPScores._abs_group_sums(terms, weight, chunk_bytes=budget)
+                assert torch.allclose(got_abs, ref_abs, rtol=1e-12, atol=1e-12), (budget, weight is None)
+                assert torch.allclose(got_sum, ref_sum, rtol=1e-12, atol=1e-12), (budget, weight is None)
+
+
 def test_interpolate_data():
     d = pyg.data.Data(pos=torch.rand(4, 1), s=torch.ones(4, 1), edge_index=torch.tensor([[0, 1], [1, 2]]),
                       edge_weight=torch.rand(2))
@@ -815,7 +850,7 @@ def test_ig_steps_with_different_call_counts_raise():
 
 
 def test_weight_grad_sum_check_tolerance():
-    '''The per_sample weight_grad check uses the fork tolerance for graphs (an error of 5e-4 max|grad| fails) and
+    '''The per_sample weight_grad check uses the SALSA-CLRS pipeline's tolerance for graphs (an error of 5e-4 max|grad| fails) and
     allows the rounding of many cancelling terms for custom groupings.'''
     model, mods, clean, corr, batch, batch_corr = recurrent()
     compute_weight_grad_scores(model, batch, batch_corr, MSE, modules=mods, per_sample=True)
@@ -1037,7 +1072,7 @@ def test_connectors_without_pruning_are_open_only():
                 some_closed |= C.connector_edges != additions
                 P = Circuit(tmodel, TG, K=K, key='score', **kw)
                 assert set(P.edges) == prune_edges(TG, set(C.edges)), (seed, K, kw)
-                # the SALSA-CLRS fork rule (salsa_clrs_eap_fix/incremental_circuits._EdgeSetCircuit): prune the
+                # the rule the SALSA-CLRS results were computed with (the pipeline's former _EdgeSetCircuit): prune the
                 # selected weight edges together with ALL addition edges
                 assert set(P.edges) == prune_edges(TG, C.weight_edges | additions), (seed, K, kw)
     assert some_closed  # the check is not vacuous
@@ -1053,8 +1088,8 @@ def test_connectors_without_pruning_are_open_only():
 
 
 def test_greedy_hook_override():
-    '''Subclasses overriding `_build_circuit_greedy` (the fork classes OrderedCircuit / SetCircuit of the
-    Bellman-Ford experiments) still get their own edge set.'''
+    '''Subclasses overriding `_build_circuit_greedy` (as the Bellman-Ford experiments' OrderedCircuit / SetCircuit
+    once did) still get their own edge set.'''
     model = bf()[0]
     G = bf_scored()
 
