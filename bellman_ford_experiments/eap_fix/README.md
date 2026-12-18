@@ -1,6 +1,6 @@
 # Bellman-Ford circuits: scores, pruning and patching
 
-This folder computes the circuit results for the main Bellman-Ford model, `MinAggGNN(1, 8, 2, 1, edge_dim=1)`, seeds 0–4, using the score methods weight, weight_grad, EAP and EAP-IG. The notebooks in `../bellman_ford/` show the same experiments interactively. The scripts here are the reference implementation and write every number and figure they report.
+This folder computes the circuit results for the main Bellman-Ford model, `MinAggGNN(1, 8, 2, 1, edge_dim=1)`, seeds 0–4, using the score methods weight, weight_grad, EAP and EAP-IG. The notebooks in `../bellman_ford/` show the same experiments interactively. The scripts here are the reference implementation and write every number and figure they report. The notebooks' saved outputs are out of date: they were computed with an earlier version of MINAR's EAP / EAP-IG scores and will be rerun in a later update.
 
 ## Setup
 - **Model and graph.** The computation graph is MINAR's `ComputationGraph` of the model plus the inputs the notebooks add: `edge_attr` into the first layer of `convs.0.agg_mlp`, `input_self` (the node's own feature) into the first layer of `convs.0.up_mlp`, and the residual edges `edge_attr → convs.1.agg_mlp.lins.0` and layer 4 → `convs.1.up_mlp.lins.0`. It is built by `build_bf_graph` in `bf_graph.py`.

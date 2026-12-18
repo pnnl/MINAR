@@ -1,31 +1,71 @@
 # MINAR: Mechanistic Interpretability for Neural Algorithmic Reasoning
 
-This contains the code for the paper MINAR: Mechanistic Interpretability for Neural Algorithmic Reasoning. The code was developed and tested using Python 3.12.3. The package requirements are listed in `environment.yml`.
+This contains the code for the paper MINAR: Mechanistic Interpretability for Neural Algorithmic Reasoning.
+
+## Setup
+The code was developed and tested with Python 3.12.3, PyTorch 2.7.1 (CUDA 11.8) and PyTorch Geometric 2.7.0. Create the environment with
+
+```
+conda env create -f environment.yml
+conda activate minar
+```
+
+`environment.yml` pins the versions used for the paper's results; its header explains how to switch to a CPU-only or different CUDA build. The CLRS benchmark clone used to build the SALSA-CLRS data is not committed (see `new_experiments/CLRS_SOURCE.md`). SALSA-CLRS itself is vendored in `new_experiments/SALSA-CLRS/` and imported from there.
+
+## Where the paper's results come from
+**The figures, tables and numbers in the paper are produced by the scripts** in the folders below, each documented in its own `README.md`. Each script writes its results and figures next to it.
+
+**The circuit notebooks are out of date.** These notebooks still hold outputs computed with an earlier version of MINAR's EAP / EAP-IG scores, and some reuse cached results from that version:
+- `bellman_ford_experiments/*/circuits_*.ipynb`, `bellman_ford_seeds.ipynb`, `circuit_sizes.ipynb`, `poster_figs.ipynb` and `parallel_seeds.ipynb`;
+- `new_experiments/salsa-clrs_*.ipynb` and `new_experiments/compute_salsa-clrs_circuits.py`.
+
+They are kept for reference and will be rerun in a later update. Until then:
+- Their outputs, and the circuit figures they wrote to `bellman_ford_experiments/images/`, `bellman_ford_experiments/dot_files/` and `new_experiments/figures/`, may differ from the paper.
+- Use the scripts' outputs instead.
+
+The data-generation, training and training-curve notebooks do not use attribution scores and are current. These are `generate_data.ipynb`, `train_gnn_*.ipynb`, `*_plots.ipynb` and `salsa_clrs_plots.ipynb`.
+
+| Folder | Contents | Results and figures |
+|---|---|---|
+| `MINAR/` | the library (below), with tests in `MINAR/tests/test_minar.py` | |
+| `bellman_ford_experiments/eap_fix/` | Bellman-Ford circuits for seeds 0–4: K = 10 circuits, K sweep, circuit size over training, pruning figures, zero ablation vs activation patching | `results/`, `figures/` |
+| `bellman_ford_experiments/bellman_ford_and_bfs/eap_fix/` | parallel Bellman-Ford + BFS model: joint-loss circuits, per-output circuits and their union, circuit training curves | `results/`, `figures/` |
+| `new_experiments/pipeline/` | SALSA-CLRS circuits for seeds 0–2 under zero and random corruption: K sweeps, circuit algorithms, patching vs zero ablation, scoring time, BFS circuit formation | `results/` (including `results/tables/*.tex`), `figures/` |
+| `sequence_alignment_experiments/` | Needleman-Wunsch DPGNN: out-of-distribution blow-ups fixed by editing attribution circuits, with the DPGNN training code, checkpoints (`checkpoints/dpgnn_nw.zip`) and data (`data/alignments.zip`) | `results/`, `figures/` |
+| `bellman_ford_experiments/tex_files/` | TikZ circuit drawings. `parallel_circuit_eap_union.tex` is the union of the per-output circuits from `bellman_ford_and_bfs/eap_fix`. | |
+
+## MINAR library
+`MINAR/` builds neuron-level computation graphs of GNNs, scores their edges, and extracts circuits.
+- **`ComputationGraph(model)`** has one node per neuron of each linear module, plus the inputs and residual or addition edges that a model adds.
+- **`G.calculate_scores(clean, corrupted, loss, which, key=..., abs_mode='after' | 'per_sample')`** stores a score on every edge. The score methods (`which`) are `'weight_grad'` (∂L/∂w), `'EAP'` and `'EAP-IG'`.
+  - EAP and EAP-IG are summed over every call of a module: Σ (z′ − z)·w·∂L/∂a, with EAP-IG averaging the gradient over α = k/m, k = 1..m.
+  - Scores are divided by the number of nodes. `abs_mode='per_sample'` takes |score| per graph before summing.
+  - Models with several outputs or non-standard inputs plug in through `apply_fn`, `loss_fn`, `interpolate_fn` and `graph_index_fn`. See `new_experiments/SALSACLRSComputationGraph.py` and `sequence_alignment_experiments/computation_graph.py`.
+- **`Circuit(model, G, K=..., key=...)`** builds the circuit. The algorithms are `'greedy'` (default), `'top_K'`, `'longest_path'` and `'threshold'`. You can also pass a precomputed greedy `order=` or an explicit `edges=` set.
+  - The greedy order (`greedy_order`) is a heap-based greedy search grown from the outputs.
+  - With `connectors=True` (default), addition edges into the circuit are included and do not count toward K. Models without addition edges are unaffected.
+  - `C.forward(data)` runs the circuit; `C.ablate_circuit(data)` runs the model with the circuit removed.
+- **`MINAR.incremental`** grows nested circuits along a greedy order without rebuilding them, using edge masks (`EdgeIndex`, `IncrementalCircuit`, `masked`).
+- **`MINAR.patching`** replaces non-circuit edges with corrupted activations instead of zeros (`record_corrupted_inputs`, `patched`).
+
+Run the tests with `python MINAR/tests/test_minar.py`.
 
 ## Instructions
 
 ### Bellman-Ford
-
-Data generation can be found in the folder `bellman_ford_experiments/data`.
-
-Bellman-Ford experiments are divided into subfolders. Each subfolder contains 
-1. A training notebook
-2. A circuit analysis notebook, and
-3. A plotting notebook.
-In each notebook, simply run all cells. Note that model training may take up to 30 min on the hardware reported in the paper.
-
-The circuit analyses with corrected (textbook) EAP / EAP-IG scores, including the zero ablation vs activation patching comparison, are in `bellman_ford_experiments/eap_fix` (see its `README.md`). The same analyses for the parallel Bellman-Ford + BFS model are in `bellman_ford_experiments/bellman_ford_and_bfs/eap_fix`. These scripts use the models trained by the notebooks.
+Data generation is in `bellman_ford_experiments/data`. Each Bellman-Ford subfolder contains a training notebook, a circuit analysis notebook and a plotting notebook. Model training may take up to 30 min on the hardware reported in the paper. The circuit results in the paper come from the scripts in `bellman_ford_experiments/eap_fix` and `bellman_ford_experiments/bellman_ford_and_bfs/eap_fix` (see their `README.md`). The scripts use the models trained by the notebooks.
 
 ### SALSA-CLRS
-The SALSA-CLRS experiments are contained in the folder `new_experiments`.
-1. Data for BFS, DFS, Dijkstra's algorithm, and Prim's MST are from SALSA-CLRS (https://arxiv.org/abs/2309.12253)
-2. A data generation script for Bellman-Ford, Articulation Points, and Bridges is provided in `generate_new_salsa_clrs_data.py`.
-3. Clean/corrupted data generation is in `generate_corrupted_data.py`.
-4. The model training script used is `train_salsa_clrs_distributed_l1_schedule.py`. (NOTE: The script assumes access to 7 GPUs to perform multi-GPU parallel training.)
-5. Plotting of model progress is in `salsa_clrs_plots.ipynb`
-6. Circuit analysis is performed in `salsa-clrs_circuits.ipynb`. Since identifying large circuits can be time-consuming, an alternative script is given in `compute_salsa-clrs_circuits.py` which can be run in the background or in parallel.
-7. Evaluation of the BFS circuit is performed in `salsa-clrs_bfs_performance.ipynb`
-8. Ablation studies can be found in `salsa-clrs_ablations.ipynb` and `salsa-clrs_circuits_corruptions.ipynb`
+The SALSA-CLRS experiments are in the folder `new_experiments`.
+1. Data for BFS, DFS, Dijkstra's algorithm and Prim's MST are from SALSA-CLRS (https://arxiv.org/abs/2309.12253).
+2. `generate_new_salsa_clrs_data.py` generates the data for Bellman-Ford, Articulation Points and Bridges.
+3. `generate_corrupted_data.py` generates the clean and corrupted data.
+4. `train_salsa_clrs_distributed_l1_schedule.py` trains the model. It assumes 7 GPUs for multi-GPU parallel training.
+5. `salsa_clrs_plots.ipynb` plots the model's training progress.
+6. The circuit results in the paper come from `new_experiments/pipeline/` (see its `README.md`). The out-of-date circuit notebooks `salsa-clrs_circuits.ipynb`, `salsa-clrs_bfs_performance.ipynb`, `salsa-clrs_ablations.ipynb` and `salsa-clrs_circuits_corruptions.ipynb` cover the same experiments interactively.
+
+### Sequence alignment
+See `sequence_alignment_experiments/README.md`.
 
 ### DISCLAIMER
 This material was prepared as an account of work sponsored by an agency of the

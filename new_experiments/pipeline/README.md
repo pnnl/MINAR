@@ -3,7 +3,9 @@
 Scripted version of the SALSA-CLRS circuit experiments of `../salsa-clrs_*.ipynb`, for seeds 0–2 of the
 multi-task GINE model (`../checkpoints/model_in_progress_199_seed_{seed}.pt`) under `zero` and `random` corruption.
 The model, computation graph, data and metrics are the notebooks' (`common.py`); scores, circuits and patching are
-MINAR's, plugged into the SALSA-CLRS model by `../SALSACLRSComputationGraph.py`.
+MINAR's, plugged into the SALSA-CLRS model by `../SALSACLRSComputationGraph.py`. The paper's SALSA-CLRS circuit
+results and figures come from this pipeline. The notebooks' saved outputs, and the circuit figures in `../figures/`,
+are out of date: they were computed with an earlier version of MINAR's EAP / EAP-IG scores and will be rerun later.
 
 ## Method
 **Computation graph.** Neurons of the GINE processor (`model.processor`): the inputs, the two GINE message MLPs and

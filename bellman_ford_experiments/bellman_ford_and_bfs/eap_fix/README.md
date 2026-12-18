@@ -4,7 +4,7 @@ The parallel model, `MinAggGNN(2, 8, 2, 2, edge_dim=1)`, is trained in `../train
 - `output_sp`, the 2-step Bellman-Ford distance;
 - `output_bfs`, 2-hop BFS reachability, as a logit.
 
-Its input is x = [x_sp, x_bfs]. This folder finds its circuits with the score methods weight, weight_grad, EAP and EAP-IG, for the final models of seeds 0–4.
+Its input is x = [x_sp, x_bfs]. This folder finds its circuits with the score methods weight, weight_grad, EAP and EAP-IG, for the final models of seeds 0–4. These scripts write every number and figure they report. The notebooks `../circuits_parallel.ipynb` and `../parallel_seeds.ipynb` are out of date: they use the joint-loss circuit and an earlier version of MINAR's EAP / EAP-IG scores, and will be rerun in a later update.
 
 ## The joint-loss problem and the per-output union circuit
 The model is trained, and naturally scored, with the joint loss MSE(SP) + 25 · BCE(BFS). Under this loss the SP edges get scores about 1000× larger than the BFS edges. A single greedy ranking therefore buries the BFS edges:
