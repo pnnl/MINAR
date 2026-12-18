@@ -62,7 +62,7 @@ def bf():
 
 
 def build_bf_graph(model):
-    '''The notebooks' computation graph of MinAggGNN(1, 8, 2, 1, edge_dim=1) (bellman_ford_experiments/eap_fix/bf_graph.py).'''
+    '''The notebooks' computation graph of MinAggGNN(1, 8, 2, 1, edge_dim=1) (bellman_ford_experiments/post_rebuttal/bf_graph.py).'''
     G = ComputationGraph(model)
     G.add_inputs({'edge_attr': [1, model.convs[0].agg_mlp.lins[0].weight[:, -1]],
                   'input_self': [3, model.convs[0].up_mlp.lins[0].weight[:, -1]]})
@@ -346,7 +346,7 @@ def record_inputs(model, modules, data):
 def directional_derivative_errors(model, modules, pairs, loss, n_entries=5, seed=0):
     '''
     Worst relative error between EAP[i, j] and d/dt L(out_corr, model(x)) at t = 0 when, at every call t of the
-    module, its output j gets + t * w_ji * (z'_{t,i} - z_{t,i}) (bellman_ford_experiments/eap_fix/verify_bf.py check 1, per call).
+    module, its output j gets + t * w_ji * (z'_{t,i} - z_{t,i}) (bellman_ford_experiments/post_rebuttal/verify_bf.py check 1, per call).
     '''
     g = torch.Generator().manual_seed(seed)
     worst = 0.0

@@ -28,11 +28,11 @@ The data-generation, training and training-curve notebooks do not use attributio
 | Folder | Contents | Results and figures |
 |---|---|---|
 | `MINAR/` | the library (below), with tests in `MINAR/tests/test_minar.py` | |
-| `bellman_ford_experiments/eap_fix/` | Bellman-Ford circuits for seeds 0–4: K = 10 circuits, K sweep, circuit size over training, pruning figures, zero ablation vs activation patching | `results/`, `figures/` |
-| `bellman_ford_experiments/bellman_ford_and_bfs/eap_fix/` | parallel Bellman-Ford + BFS model: joint-loss circuits, per-output circuits and their union, circuit training curves | `results/`, `figures/` |
+| `bellman_ford_experiments/post_rebuttal/` | Bellman-Ford circuits for seeds 0–4: K = 10 circuits, K sweep, circuit size over training, pruning figures, zero ablation vs activation patching | `results/`, `figures/` |
+| `bellman_ford_experiments/bellman_ford_and_bfs/post_rebuttal/` | parallel Bellman-Ford + BFS model: joint-loss circuits, per-output circuits and their union, circuit training curves | `results/`, `figures/` |
 | `new_experiments/pipeline/` | SALSA-CLRS circuits for seeds 0–2 under zero and random corruption: K sweeps, circuit algorithms, patching vs zero ablation, scoring time, BFS circuit formation | `results/` (including `results/tables/*.tex`), `figures/` |
 | `sequence_alignment_experiments/` | Needleman-Wunsch DPGNN: out-of-distribution blow-ups fixed by editing attribution circuits, with the DPGNN training code, checkpoints (`checkpoints/dpgnn_nw.zip`) and data (`data/alignments.zip`) | `results/`, `figures/` |
-| `bellman_ford_experiments/tex_files/` | TikZ circuit drawings. `parallel_circuit_eap_union.tex` is the union of the per-output circuits from `bellman_ford_and_bfs/eap_fix`. | |
+| `bellman_ford_experiments/tex_files/` | TikZ circuit drawings. `parallel_circuit_eap_union.tex` is the union of the per-output circuits from `bellman_ford_and_bfs/post_rebuttal`. | |
 
 ## MINAR library
 `MINAR/` builds neuron-level computation graphs of GNNs, scores their edges, and extracts circuits.
@@ -53,7 +53,7 @@ Run the tests with `python MINAR/tests/test_minar.py`.
 ## Instructions
 
 ### Bellman-Ford
-Data generation is in `bellman_ford_experiments/data`. Each Bellman-Ford subfolder contains a training notebook, a circuit analysis notebook and a plotting notebook. Model training may take up to 30 min on the hardware reported in the paper. The circuit results in the paper come from the scripts in `bellman_ford_experiments/eap_fix` and `bellman_ford_experiments/bellman_ford_and_bfs/eap_fix` (see their `README.md`). The scripts use the models trained by the notebooks.
+Data generation is in `bellman_ford_experiments/data`. Each Bellman-Ford subfolder contains a training notebook, a circuit analysis notebook and a plotting notebook. Model training may take up to 30 min on the hardware reported in the paper. The circuit results in the paper come from the scripts in `bellman_ford_experiments/post_rebuttal` and `bellman_ford_experiments/bellman_ford_and_bfs/post_rebuttal` (see their `README.md`). The scripts use the models trained by the notebooks.
 
 ### SALSA-CLRS
 The SALSA-CLRS experiments are in the folder `new_experiments`.
