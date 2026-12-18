@@ -247,7 +247,7 @@ def part2b(S, seeds, fresh=False):
         for epoch in CHECK_EPOCHS:
             if not todo[epoch]:
                 continue
-            model = S.model(ckpts[epoch // 100 - 1])
+            model = S.model(ckpts[epoch // 100])
             G = scored_graph(S, model, f'seed{seed}_epoch{epoch}', todo[epoch])
             for m in todo[epoch]:
                 max_K = 100

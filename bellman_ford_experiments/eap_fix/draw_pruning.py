@@ -1,8 +1,8 @@
 '''
 circuits_bellman_ford.ipynb cells 12-15 (the pruning figures).
 
-Main Bellman-Ford model, seed 0, checkpoints of epochs 1000, 2000 and 3000 (checkpoint index epoch // 100 - 1, as in
-the notebook and part 2b). At each, the minimal circuit is the smallest sufficient greedy circuit for the score
+Main Bellman-Ford model, seed 0, checkpoints of epochs 1000, 2000 and 3000 (checkpoint index epoch // 100: training saves
+model_checkpoints[k] at epoch 100 * k, as in the notebook and part 2b). At each, the minimal circuit is the smallest sufficient greedy circuit for the score
 (part 2b of run_bf_checks.py: smallest K whose circuit loss is within 1e-3 of the model loss; read from
 results/circuit_sizes.json).
 
@@ -93,7 +93,7 @@ def main():
     out_dir = p('figures', 'pruning')
     for epoch in CHECK_EPOCHS:
         r = next(x for x in sizes if x['seed'] == SEED and x['epoch'] == epoch and x['method'] == m)
-        model = S.model(ckpts[epoch // 100 - 1])
+        model = S.model(ckpts[epoch // 100])
         G = scored_graph(S, model, f'seed{SEED}_epoch{epoch}', [m])
         C = ordered_circuit(model, G, r['K'], greedy_order(G, m))
         (loss, _), _ = S.circuit_losses(C, S.n_reach)

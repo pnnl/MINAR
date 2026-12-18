@@ -63,12 +63,12 @@ This folder computes the circuit results for the main Bellman-Ford model, `MinAg
 
 | method | epoch 1000 | epoch 2000 | epoch 3000 |
 |---|---|---|---|
-| Weight | 58.2 [49–67] | 28.0 [22–37] | 12.6 [10–16] |
-| Weight Grad | 81.2 [65–92] | 33.2 [28–38] | 14.2 [12–17] |
-| EAP | 61.2 [50–69] | 28.2 [24–32] | 12.8 [10–17] |
-| EAP-IG | 61.2 [50–69] | 28.2 [24–32] | 12.8 [10–17] |
+| Weight | 53.2 [43–62] | 26.2 [21–28] | 13.6 [10–24] |
+| Weight Grad | 72.8 [57–87] | 30.4 [27–36] | 13.8 [12–17] |
+| EAP | 56.2 [46–63] | 25.8 [22–30] | 12.2 [10–17] |
+| EAP-IG | 56.2 [46–63] | 25.8 [22–30] | 12.2 [10–17] |
 
-weight_grad finds no sufficient circuit up to K = 100 for seed 0 at epoch 1000. That row is counted with its K = 100 circuit, which has 88 edges.
+Every method finds a sufficient circuit within K = 100 on every seed and epoch. Training saves `model_checkpoints[k]` at epoch 100·k, so epoch e is checkpoint e // 100.
 
 **Zero ablation vs patching** (`results/final_circuit_patch_vs_zero.md`):
 
