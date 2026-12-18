@@ -18,8 +18,8 @@ import torch
 
 import nw_blowup_edits as N
 from common import batches, outputs, p, read_rows, short
-from computation_graph import split_metrics
-from incremental_circuits import EdgeIndex, masked  # noqa: E402 (salsa_clrs_eap_fix, on sys.path via computation_graph)
+from computation_graph import split_metrics  # also puts the repository root on sys.path
+from MINAR import EdgeIndex, masked  # noqa: E402
 
 TAG = f'mse1x_k{N.K_MAX}'
 CACHE = p('metrics', f'nw_{TAG}_walks.json')

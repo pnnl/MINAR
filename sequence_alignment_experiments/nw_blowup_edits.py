@@ -2,7 +2,7 @@
 Fixing the out-of-distribution blow-ups of the Needleman-Wunsch DPGNN by ablating single edges of attribution
 circuits.
 
-Models: the single-task NW DPGNNs (full DP-table supervision, from the watermelon code), checkpoints/full_nw/seed_<s>/
+Models: the single-task NW DPGNNs (full DP-table supervision, from the watermelon code), checkpoints/dpgnn/nw/seed_<s>/
 best_model.pt. Seeds 4 and 1 are the two of five with a test blow-up. Training and validation pairs have sequences of
 length <= 10; test pairs have length 10-30, so the test set is out of distribution by length.
 
@@ -36,8 +36,8 @@ import time
 import torch
 
 from common import DEVICE, batches, max_abs_H, num_steps, outputs, p, pair_errors, read_rows, short, strip
-from computation_graph import DPGNNComputationGraph, split_metrics  # also puts ../salsa_clrs_eap_fix on sys.path
-from incremental_circuits import EdgeIndex, IncrementalCircuit, greedy_order, masked  # noqa: E402 (salsa_clrs_eap_fix)
+from computation_graph import DPGNNComputationGraph, split_metrics  # also puts the repository root on sys.path
+from MINAR import EdgeIndex, IncrementalCircuit, greedy_order, masked  # noqa: E402
 
 TASK = 'nw'
 SEEDS = [4, 1]
@@ -51,7 +51,7 @@ CEILING = 1.0  # val MSE <= CEILING x the original model's val MSE
 def paths(seed):
     tag = f'nw_full_seed{seed}'
     k = f'_k{K_MAX}'
-    return {'checkpoint': p('checkpoints', 'full_nw', f'seed_{seed}', 'best_model.pt'),
+    return {'checkpoint': p('checkpoints', 'dpgnn', 'nw', f'seed_{seed}', 'best_model.pt'),
             'info': p('metrics', f'{tag}_blowup.json'),
             'scored': p('scored', f'{tag}_blown_zero.pt'),
             'orders': p('orders', f'{tag}_blown_zero.pt'),

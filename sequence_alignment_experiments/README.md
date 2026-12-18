@@ -17,23 +17,42 @@ choosing the edges.
 | `nw_blowup_edits.py` | the pipeline: characterize → score → evaluate → edit |
 | `plot_nw_blowup_edits.py` | test and held-out MSE along each edit walk, the walk figures, and `results/nw_mse1x_k100_summary.md` |
 | `plot_ood_blowup_example.py` | figures of the blow-up itself (ground truth vs. prediction) |
-| `computation_graph.py` | the neuron-level computation graph of one recurrent DPGNN step, plus Weight Grad / EAP / EAP-IG scoring |
+| `computation_graph.py` | the neuron-level computation graph of one recurrent DPGNN step, and the plug-ins that score it with MINAR |
 | `common.py` | shared helpers (paths, batching by step count, per-pair errors) |
 | `model/DPGNN.py` | the DPGNN, copied verbatim from watermelon |
+| `model/{LTDPNet,LoopedTransformer,TropicalAttention,tropical_gemm_backend}.py` | watermelon's other models, copied verbatim; only imported by the training scripts |
 | `data/data.py` | watermelon's dataset code (the DP recurrences); not needed to load the data |
+| `data/generate_sequence_pairs.ipynb` | watermelon's data generation: the scoring matrix and the train/val/test sequence pairs (copied verbatim) |
+| `training/train_models.py` | watermelon's training script, which produced the checkpoints used here (copied verbatim except one path line) |
+| `training/test_models.py` | watermelon's evaluation script: val/test MSE across seeds (copied verbatim) |
 
-Code from other parts of the repository is imported through `sys.path` (set up in `computation_graph.py`):
-- `../salsa_clrs_eap_fix`: `ComputationGraph.py` (the base computation graph) and `incremental_circuits.py` (heap-greedy
-  edge orders and incremental circuit masks);
-- `../MINAR`: hook utilities.
+`../MINAR` is imported through `sys.path` (set up in `computation_graph.py`). It provides the base `ComputationGraph`, the
+Weight Grad / EAP / EAP-IG scores, heap-greedy edge orders (`greedy_order`) and incremental circuit masks
+(`EdgeIndex`, `IncrementalCircuit`, `masked`). The node features are token ids, which cannot be interpolated, so
+`computation_graph.py` gives MINAR an `interpolate_fn` that interpolates the embedding output and the edge features
+for EAP-IG, and an `apply_fn` that runs the model from that embedding (`NWDPGNN.forward_from_embedding`).
 
 ## Setup
 1. Create the environment from `../environment.yml`.
-2. Copy from the watermelon code. Neither the data nor the checkpoints are tracked, because `*.pt` is git-ignored.
-   - Data: `data/{test,val}_alignments.pt` → `data/`.
-   - Models: `checkpoints/dpgnn/nw/seed_{1,4}/best_model.pt` → `checkpoints/full_nw/seed_{1,4}/best_model.pt`.
+2. Unpack the models. `*.pt` is git-ignored, so the trained NW DPGNNs are tracked as `checkpoints/dpgnn_nw.zip`: the
+   complete training output of all five seeds (`best_model.pt`, `model_checkpoints.pt`, `score_losses.pt`,
+   `val_losses.pt`, `max_score_errors.pt`), 1.2 MB. From this folder:
+   ```
+   python -m zipfile -e checkpoints/dpgnn_nw.zip checkpoints/
+   ```
+   This creates `checkpoints/dpgnn/nw/seed_<s>/`, the same layout as watermelon's. The pipeline uses seeds 1 and 4.
 
-   Note: because of a shallow-copy bug in watermelon's save code, `best_model.pt` holds the final-epoch weights.
+   Note: because of a shallow-copy bug in watermelon's save code, `best_model.pt` holds the final-epoch weights, and
+   so do all 100 entries of `model_checkpoints.pt`. The bug is in `training/train_models.py` (`_run_training_loop`):
+   `model.state_dict().copy()` copies the dict but not the tensors, which keep updating after they are stored. The
+   loss curves (`score_losses.pt`, `val_losses.pt`, `max_score_errors.pt`) are recorded per epoch and are not
+   affected.
+3. Unpack the data. It is tracked as `data/alignments.zip` (2.6 MB): `scoring_matrix.pt` and
+   `{train,val,test}_alignments.pt`, as made by `data/generate_sequence_pairs.ipynb`. From this folder:
+   ```
+   python -m zipfile -e data/alignments.zip data/
+   ```
+   The pipeline needs only `val_alignments.pt` and `test_alignments.pt`.
 
 The model is `DPGNN(5, 32, 32, 1, 3, 1)`. It applies one weight-shared layer recurrently for `len(seq1) + len(seq2) + 1`
 steps. A circuit mask therefore removes an edge at every step, and attribution scores are summed over steps. Ablation
@@ -47,7 +66,7 @@ python plot_ood_blowup_example.py      # blow-up example figures
 ```
 
 Run times are on CPU with the default `--threads 2`, about 30–40 min per seed:
-- **Scoring:** about 7–10 min per seed.
+- **Scoring:** about 3–6 min per seed.
 - **Evaluate and edit:** the rest.
 
 To run part of the pipeline, use `python nw_blowup_edits.py --seed 4 --stages evaluate edit`. Each stage resumes from
@@ -55,6 +74,42 @@ its outputs. Two kinds of output are written:
 - **git-ignored caches:** `scored/nw_full_seed<s>_blown_zero.pt` and `orders/nw_full_seed<s>_blown_zero.pt`;
 - **tracked results:** `metrics/nw_full_seed<s>_blowup.json`, `results/nw_full_seed<s>_circuits_k100.jsonl` and
   `results/nw_full_seed<s>_mse1x_k100.jsonl`.
+
+## Data and model training
+The data generation, training and evaluation code is copied from watermelon (the models in `model/` too). The pipeline
+above does not run it: it uses the data and checkpoints from Setup.
+
+- **Data** (`data/generate_sequence_pairs.ipynb`): with `random.seed(0)` set once at the top, the notebook draws a random
+  substitution matrix (scores −5 to 5, gap −2) and saves `scoring_matrix.pt`. It then draws sequence pairs and stores
+  each pair's DP tables (SW, NW, LCS) as a PyG graph:
+  - `train_alignments.pt`: 1000 pairs, lengths 2–10;
+  - `val_alignments.pt`: 200 pairs, lengths 2–10;
+  - `test_alignments.pt`: 200 pairs, lengths 10–30.
+
+  It imports `data.py` with `from data import *`, so run it from `data/`. Run the cells once, in order, because they
+  share one random stream.
+- **Training** (`python -m training.train_models --model dpgnn --task nw --seed <s> --epochs 100`):
+  - one job per (model, task, seed);
+  - `DPGNN(5, 32, 32, 1, 3, 1)`, AdamW (lr 1e-3, weight decay 0.01), summed MSE loss, gradient clipping at 1.0,
+    batch size 1;
+  - writes `checkpoints/dpgnn/nw/seed_<s>/{best_model,model_checkpoints,score_losses,val_losses,max_score_errors}.pt`
+    and a log in `logs/training/`.
+
+  The checkpoints used here are seeds 1 and 4 of this run.
+- **Evaluation** (`python -m training.test_models --model dpgnn --task nw --seeds 0 1 2 3 4`): val and test MSE per cell,
+  and the mean absolute error of the last DP cell, summarized over seeds. It writes `results/dpgnn_nw_results.json`
+  and `results/dpgnn_nw_metrics.pt`.
+
+**How to run them.** Run both scripts from this folder with `python -m` as shown, so that `data/` and `model/` are
+importable. They are verbatim copies of watermelon's except for one line: `train_models.py` sets
+`project_root = Path(__file__).resolve().parent.parent`, so it works from `training/` and finds `data/`, `checkpoints/`
+and `logs/` in this folder.
+- `train_models.py` reads `data/{train,val,test}_alignments.pt`; unpack them from `data/alignments.zip` (Setup).
+- Running `train_models.py` writes into `checkpoints/dpgnn/nw/` and overwrites the checkpoints the pipeline uses.
+- `test_models.py` writes `results/dpgnn_nw_results.json` and `results/dpgnn_nw_metrics.pt` next to the tracked
+  pipeline results.
+- With the checkpoints here, `test_models.py` gives val MSE 0.192 (seed 1) and 0.266 (seed 4), the "Original" val
+  MSEs in the results below.
 
 ## Definitions
 - **Blown pair:** a test pair whose worst cell error max|Ĥ − H| exceeds the largest |H| over test pairs 0–99. For NW this
