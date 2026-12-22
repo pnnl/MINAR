@@ -17,7 +17,7 @@ conda activate minar
 
 The circuit notebooks (`bellman_ford_experiments/*/circuits_*.ipynb`, `bellman_ford_seeds.ipynb`, `circuit_sizes.ipynb`, `poster_figs.ipynb`, `parallel_seeds.ipynb` and `new_experiments/salsa-clrs_*.ipynb`) show the same experiments interactively. They use the same MINAR scores and circuit definitions as the scripts, and their saved outputs match the scripts' results. They write the circuit figures in `bellman_ford_experiments/images/`, `bellman_ford_experiments/dot_files/` and `new_experiments/figures/`.
 
-`bellman_ford_experiments/old/` holds the no-self-loops Bellman-Ford notebooks, shown in the paper's appendix as results from an earlier version of this work. They import a copy of MINAR as of that version (`bellman_ford_experiments/old/MINAR/`, commit `72d21b1`) and do not reproduce with the current `MINAR/`.
+`bellman_ford_experiments/old/` holds the no-self-loops Bellman-Ford notebooks from an earlier version of this work, shown in Appendix B.4. They import a copy of MINAR as of that version (`bellman_ford_experiments/old/MINAR/`, commit `72d21b1`) and may not reproduce exactly with the current `MINAR/`.
 
 | Folder | Contents | Results and figures |
 |---|---|---|
@@ -60,7 +60,7 @@ The SALSA-CLRS experiments are in the folder `new_experiments`.
 6. The circuit results in the paper come from `new_experiments/pipeline/` (see its `README.md`). The circuit notebooks `salsa-clrs_circuits.ipynb`, `salsa-clrs_bfs_performance.ipynb`, `salsa-clrs_ablations.ipynb` and `salsa-clrs_circuits_corruptions.ipynb` cover the same experiments interactively.
 
 ### Sequence alignment
-See `sequence_alignment_experiments/README.md`.
+The folder `sequence_alignment_experiments` contains code to reproduce the blow-up and model editing in Section 7. This is co-located with code from the Learning on Graphs 2026 extended abstract "Linear Tropical Neural Lagorithmic Reasoning" (He, et al.) to provide data generation, model code, and training scripts. We also provide the  zipped model checkpoints to ensure the experiment in the paper can be reproduced exactly. For additional details, see `sequence_alignment_experiments/README.md`.
 
 ### DISCLAIMER
 This material was prepared as an account of work sponsored by an agency of the
