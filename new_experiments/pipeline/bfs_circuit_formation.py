@@ -92,7 +92,7 @@ def run_seed(seed, args, device):
     orders = torch.load(p('orders', f'{corruption}_seed{seed}.pt'), weights_only=False)
     order = [edges[i] for i in orders[score_key(method, task)].tolist()]
     circuit = IncrementalCircuit(G, order, EdgeIndex(G)).advance(K)
-    assert circuit.n_edges == sel['n_edges'], (circuit.n_edges, sel['n_edges'])
+    assert len(circuit.edges) == sel['n_edges'], (len(circuit.edges), sel['n_edges'])
 
     # the rebuilt circuit reproduces its stored metrics on the evaluation samples
     evaluator = TaskEvaluator(model, G, task, device)

@@ -1,6 +1,6 @@
 # Comparisons at K = 10000, all tasks
 
-Means over seeds 0–2 and the tasks of each group (weighted = Dijkstra, Prim, Bellman-Ford). Addition edges are connectors. `char` = characterization score, `agree` = 1 − Fid⁻, `Fid⁺` = Fid⁺. Figures: `figures/*K10000*` and `figures/zero_vs_random_by_method`.
+Means over seeds 0–2 and the tasks of each group (weighted = Dijkstra, Prim, Bellman-Ford). Addition edges are connectors. `char` = characterization score, `agree` = 1 − Fid⁻, `Fid⁺` = Fid⁺. Figures: `figures/*K10000*`; tables: `results/tables/*.tex`.
 
 ## Overview with seed noise
 
@@ -15,14 +15,14 @@ Characterization score over all tasks: each seed's mean over the 7 tasks, then m
 
 ## Zero vs random corruption
 
-char, zero / random corruption; Jaccard between the two circuits.
+char, zero / random corruption; weighted Jaccard between the two circuits.
 
 | method | weighted char | unweighted char | all char | weighted Jaccard | unweighted Jaccard | all Jaccard |
 |---|---|---|---|---|---|---|
 | Weight | 0.525 / 0.525 | 0.364 / 0.364 | 0.433 / 0.433 | - | - | - |
-| Weight Grad | 0.600 / 0.609 | 0.410 / 0.365 | 0.491 / 0.470 | 0.852 | 0.650 | 0.736 |
-| EAP | 0.624 / 0.655 | 0.413 / 0.417 | 0.503 / 0.519 | 0.569 | 0.596 | 0.584 |
-| EAP-IG | 0.617 / 0.621 | 0.427 / 0.431 | 0.508 / 0.512 | 0.545 | 0.546 | 0.546 |
+| Weight Grad | 0.600 / 0.609 | 0.410 / 0.365 | 0.491 / 0.470 | 0.903 | 0.766 | 0.825 |
+| EAP | 0.624 / 0.655 | 0.413 / 0.417 | 0.503 / 0.519 | 0.740 | 0.753 | 0.747 |
+| EAP-IG | 0.617 / 0.621 | 0.427 / 0.431 | 0.508 / 0.512 | 0.710 | 0.717 | 0.714 |
 
 Per task, char zero / random corruption:
 
@@ -33,13 +33,13 @@ Per task, char zero / random corruption:
 | EAP | 0.550 / 0.548 | 0.489 / 0.453 | 0.645 / 0.687 | 0.603 / 0.585 | 0.623 / 0.691 | 0.244 / 0.224 | 0.368 / 0.440 | 0.503 / 0.519 |
 | EAP-IG | 0.563 / 0.550 | 0.494 / 0.496 | 0.634 / 0.657 | 0.584 / 0.548 | 0.632 / 0.658 | 0.247 / 0.242 | 0.404 / 0.435 | 0.508 / 0.512 |
 
-Per task, Jaccard between the zero- and random-corruption circuits:
+Per task, weighted Jaccard between the zero- and random-corruption circuits:
 
 | method | BFS | DFS | Dijkstra | Prim | B-F | Art. Pts. | Bridges | **mean** |
 |---|---|---|---|---|---|---|---|---|
-| Weight Grad | 0.894 | 0.877 | 0.887 | 0.799 | 0.870 | 0.507 | 0.320 | 0.736 |
-| EAP | 0.535 | 0.634 | 0.579 | 0.614 | 0.514 | 0.612 | 0.602 | 0.584 |
-| EAP-IG | 0.534 | 0.577 | 0.573 | 0.568 | 0.495 | 0.558 | 0.515 | 0.546 |
+| Weight Grad | 0.944 | 0.934 | 0.923 | 0.868 | 0.918 | 0.666 | 0.520 | 0.825 |
+| EAP | 0.720 | 0.775 | 0.751 | 0.768 | 0.700 | 0.762 | 0.754 | 0.747 |
+| EAP-IG | 0.724 | 0.733 | 0.728 | 0.733 | 0.671 | 0.727 | 0.684 | 0.714 |
 
 ## Zero ablation vs patching, zero corruption
 
@@ -83,23 +83,23 @@ Per task, char zero ablation → patching:
 
 ## |score| after summing vs per graph, zero corruption
 
-char after summing → per graph; Jaccard between the two circuits.
+char after summing → per graph; weighted Jaccard between the two circuits.
 
 | method | weighted char | unweighted char | all char | weighted Jaccard | unweighted Jaccard | all Jaccard |
 |---|---|---|---|---|---|---|
-| Weight Grad | 0.600 → 0.616 | 0.410 → 0.414 | 0.491 → 0.501 | 0.777 | 0.843 | 0.815 |
-| EAP | 0.624 → 0.636 | 0.413 → 0.416 | 0.503 → 0.510 | 0.810 | 0.843 | 0.829 |
-| EAP-IG | 0.617 → 0.637 | 0.427 → 0.429 | 0.508 → 0.518 | 0.819 | 0.845 | 0.834 |
+| Weight Grad | 0.600 → 0.616 | 0.410 → 0.414 | 0.491 → 0.501 | 0.837 | 0.906 | 0.877 |
+| EAP | 0.624 → 0.636 | 0.413 → 0.416 | 0.503 → 0.510 | 0.885 | 0.906 | 0.897 |
+| EAP-IG | 0.617 → 0.637 | 0.427 → 0.429 | 0.508 → 0.518 | 0.884 | 0.905 | 0.896 |
 
 ## |score| after summing vs per graph, random corruption
 
-char after summing → per graph; Jaccard between the two circuits.
+char after summing → per graph; weighted Jaccard between the two circuits.
 
 | method | weighted char | unweighted char | all char | weighted Jaccard | unweighted Jaccard | all Jaccard |
 |---|---|---|---|---|---|---|
-| Weight Grad | 0.609 → 0.619 | 0.365 → 0.370 | 0.470 → 0.477 | 0.671 | 0.733 | 0.706 |
-| EAP | 0.655 → 0.649 | 0.417 → 0.415 | 0.519 → 0.515 | 0.765 | 0.769 | 0.767 |
-| EAP-IG | 0.621 → 0.650 | 0.431 → 0.416 | 0.512 → 0.516 | 0.791 | 0.768 | 0.778 |
+| Weight Grad | 0.609 → 0.619 | 0.365 → 0.370 | 0.470 → 0.477 | 0.747 | 0.826 | 0.792 |
+| EAP | 0.655 → 0.649 | 0.417 → 0.415 | 0.519 → 0.515 | 0.842 | 0.860 | 0.852 |
+| EAP-IG | 0.621 → 0.650 | 0.431 → 0.416 | 0.512 → 0.516 | 0.848 | 0.861 | 0.855 |
 
-Per-node |score| (seeds 0–2, zero corruption): `results/pilot_per_node.md`, `figures/pilot_abs_mode_K10000`.
+Per-node |score| (seeds 0–2, zero corruption): `results/pilot_per_node.md`, `results/tables/pilot_abs_mode_K10000.tex`.
 

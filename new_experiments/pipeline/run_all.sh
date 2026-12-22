@@ -72,7 +72,6 @@ if [[ $STAGE == plot || $STAGE == all ]]; then
   stamp "plots and tables"
   $PY plot_results.py > logs/plot.log 2>&1 || die "plot_results"
   $PY plot_k10000.py > logs/plot_k10000.log 2>&1 || die "plot_k10000"
-  $PY plot_pilot_per_node.py --K 10000 > logs/plot_pilot.log 2>&1 || die "plot_pilot_per_node"
   $PY plot_algorithms.py > logs/plot_algorithms.log 2>&1 || die "plot_algorithms"
   $PY bfs_circuit_formation.py --plot_only > logs/plot_bfs.log 2>&1 || die "bfs_circuit_formation --plot_only"
   $PY make_latex_tables.py > logs/tables.log 2>&1 || die "make_latex_tables"

@@ -105,8 +105,9 @@ def circuit_metrics(evaluator, circuit):
     acc_ablate, agree_ablate = evaluator.evaluate(circuit.masks, 'ablate')
     fid_circuit, fid_ablate = 1 - agree_circuit, 1 - agree_ablate  # Fid^-, Fid^+ (notebook cell 10)
     return {
-        'n_edges': circuit.n_edges,
-        'sparsity': 1 - circuit.n_edges / N_EDGES,
+        'n_edges': len(circuit.edges),  # all circuit edges, connectors included (the notebooks' number_of_edges())
+        'n_weight_edges': circuit.n_edges,  # weight edges only: what K counts
+        'sparsity': 1 - len(circuit.edges) / N_EDGES,
         'acc_model': evaluator.acc_model,
         'acc_circuit': acc_circuit,
         'acc_ablate': acc_ablate,
@@ -118,8 +119,8 @@ def circuit_metrics(evaluator, circuit):
 
 
 def jaccard(c1, c2, G):
-    '''Notebook cell 5: Jaccard and |weight|-weighted Jaccard of the circuit edge sets.'''
-    e1, e2 = c1.active, c2.active
+    '''Notebook cell 5: Jaccard and |weight|-weighted Jaccard of the circuit edge sets (connectors included).'''
+    e1, e2 = c1.edges, c2.edges
     inter, union = e1 & e2, e1 | e2
     weight = lambda edges: sum(abs(G.edges[e]['weight']) for e in edges)  # noqa: E731
     return (len(inter) / len(union) if union else 1.0,

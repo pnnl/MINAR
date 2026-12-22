@@ -3,16 +3,16 @@ Figures and tables for the comparisons at K = 10000 (random corruption, corrupte
 |score| per graph; run_k10000_unweighted.sh). Every figure has one panel per task plus a mean over tasks;
 bars are means over seeds, error bars the range over seeds. Style as plot_results.py (method colors C0-C3).
 
-  figures/zero_vs_random_by_method.{png,pdf}        zero vs random corruption (plot_results.py)
-  figures/jaccard_zero_vs_random_K10000.{png,pdf}   Jaccard between the zero- and random-scored circuits
-  figures/ablation_patch_vs_zero_K10000_<c>.*       zero-weight ablation vs corrupted-activation patching;
+  figures/jaccard_zero_vs_random_K10000.{png,pdf}   weighted Jaccard between the zero- and random-scored circuits
+  figures/ablation_patch_vs_zero_K10000_random.*    zero-weight ablation vs corrupted-activation patching;
                                                     grey lines = empty-circuit agreement (floor)
-  figures/abs_mode_K10000_<c>.*                     |score| after summing vs per graph, and the Jaccard
+  figures/abs_mode_K10000_<c>.*                     |score| after summing vs per graph, and the weighted Jaccard
                                                     index between the two circuits
   results/k10000_summary.md                         the same comparisons as tables (weighted / unweighted /
                                                     all tasks)
 
-The per-node |score| pilot (seeds 0–2, zero corruption) has its own figure: plot_pilot_per_node.py.
+Zero vs random corruption, zero ablation vs patching under zero corruption, the per-node |score| pilot and the
+scoring time are tables only (make_latex_tables.py -> results/tables/).
 
     python plot_k10000.py
 '''
@@ -26,7 +26,7 @@ import torch
 
 from common import algorithms, build_graph, build_model, p
 from MINAR.incremental import EdgeIndex, IncrementalCircuit
-from plot_results import LABEL, STYLE, TITLES, load, save, zero_vs_random_figure
+from plot_results import LABEL, STYLE, TITLES, load, save
 from run_circuits import jaccard, score_key
 
 K = 10000
@@ -152,7 +152,7 @@ def circuits_at_K(seed, corruption, keys):
 
 
 def abs_jaccard(corruption):
-    '''{(task, method): {seed: Jaccard(after, per graph)}} at K'''
+    '''{(task, method): {seed: weighted Jaccard(after, per graph)}} at K'''
     J = defaultdict(dict)
     for seed in SEEDS:
         keys = [score_key(m, t) for t in algorithms for b in BASE for m in (b, ps(b))]
@@ -161,7 +161,7 @@ def abs_jaccard(corruption):
             for b in BASE:
                 k1, k2 = score_key(b, t), score_key(ps(b), t)
                 if k1 in cs and k2 in cs:
-                    J[(t, b)][seed] = jaccard(cs[k1], cs[k2], G)[0]
+                    J[(t, b)][seed] = jaccard(cs[k1], cs[k2], G)[1]
     return J
 
 
@@ -179,17 +179,17 @@ def abs_figure(corruption, J):
             paired_bars(ax, BASE, [lambda m: per_seed(lambda task_: J.get((task_, m), {}), task)], alphas=(0.8,),
                         hatches=('xx',))
     h, l = swatches(['|score| after summing (default)', '|score| per graph'])
-    grid_figure(4, BASE, [f[1] for f in FIELDS] + ['Jaccard Index\n(after vs\nper graph)'], draw, (h, l),
+    grid_figure(4, BASE, [f[1] for f in FIELDS] + ['Weighted\nJaccard\n(after vs\nper graph)'], draw, (h, l),
                 f'abs_mode_K10000_{corruption}', f'K = {K}; {corruption} corruption; mean and range over seeds {SEEDS}',
                 height=2.8)
 
 
 def cross_jaccard():
-    '''{(task, method): {seed: Jaccard(zero-scored, random-scored circuit)}} at K'''
+    '''{(task, method): {seed: weighted Jaccard(zero-scored, random-scored circuit)}} at K'''
     C = defaultdict(dict)
     for r in load('cross_seed*.jsonl'):
         if r['K'] == K:
-            C[(r['task'], r['method'])][r['seed']] = r['jaccard']
+            C[(r['task'], r['method'])][r['seed']] = r['weighted_jaccard']
     return C
 
 
@@ -208,7 +208,7 @@ def cross_figure(C):
     ax.set_xticks(x)
     ax.set_xticklabels([TITLE[t] for t in PANELS])
     ax.set_ylim(0, 1)
-    ax.set_ylabel('Jaccard Index\n(zero vs random)')
+    ax.set_ylabel('Weighted Jaccard\n(zero vs random)')
     ax.grid(axis='y', alpha=0.3)
     ax.set_axisbelow(True)
     fig.legend(loc='lower center', ncol=len(methods), bbox_to_anchor=(0.5, -0.13), fontsize=12)
@@ -230,7 +230,7 @@ def summary(J_abs, C):
     L = ['# Comparisons at K = 10000, all tasks', '',
          'Means over seeds 0–2 and the tasks of each group (weighted = Dijkstra, Prim, Bellman-Ford). '
          'Addition edges are connectors. `char` = characterization score, `agree` = 1 − Fid⁻, '
-         '`Fid⁺` = Fid⁺. Figures: `figures/*K10000*` and `figures/zero_vs_random_by_method`.', '']
+         '`Fid⁺` = Fid⁺. Figures: `figures/*K10000*`; tables: `results/tables/*.tex`.', '']
     rows = {c: metric_table('', c) for c in ('zero', 'random')}
     patch = {c: metric_table('patch_', c) for c in ('zero', 'random')}
 
@@ -277,7 +277,7 @@ def summary(J_abs, C):
         L.append(f'| {LABEL[m]} | ' + ' | '.join(cells) + ' |')
     L.append('')
 
-    L += ['## Zero vs random corruption', '', 'char, zero / random corruption; Jaccard between the two circuits.', '',
+    L += ['## Zero vs random corruption', '', 'char, zero / random corruption; weighted Jaccard between the two circuits.', '',
           '| method | ' + ' | '.join(f'{g} char' for g, _ in GROUPS) + ' | ' +
           ' | '.join(f'{g} Jaccard' for g, _ in GROUPS) + ' |', '|---' * (2 * len(GROUPS) + 1) + '|']
     for m in METHODS:
@@ -293,7 +293,7 @@ def summary(J_abs, C):
     for m in METHODS:
         L.append(f'| {LABEL[m]} | ' + ' | '.join(f"{f3(char('zero', m, t))} / {f3(char('random', m, t))}"
                                                   for t in tasks_mean) + ' |')
-    L += ['', 'Per task, Jaccard between the zero- and random-corruption circuits:', '',
+    L += ['', 'Per task, weighted Jaccard between the zero- and random-corruption circuits:', '',
           '| method | ' + ' | '.join(title(t) for t in tasks_mean) + ' |', '|---' * (len(tasks_mean) + 1) + '|']
     for m in METHODS[1:]:
         L.append(f'| {LABEL[m]} | ' + ' | '.join(
@@ -333,7 +333,7 @@ def summary(J_abs, C):
 
     for c in ('zero', 'random'):
         L += [f'## |score| after summing vs per graph, {c} corruption', '',
-              'char after summing → per graph; Jaccard between the two circuits.', '',
+              'char after summing → per graph; weighted Jaccard between the two circuits.', '',
               '| method | ' + ' | '.join(f'{g} char' for g, _ in GROUPS) + ' | ' +
               ' | '.join(f'{g} Jaccard' for g, _ in GROUPS) + ' |', '|---' * (2 * len(GROUPS) + 1) + '|']
         for b in BASE:
@@ -343,7 +343,7 @@ def summary(J_abs, C):
             L.append(f'| {LABEL[b]} | ' + ' | '.join(cells) + ' |')
         L.append('')
     L += ['Per-node |score| (seeds 0–2, zero corruption): `results/pilot_per_node.md`, '
-          '`figures/pilot_abs_mode_K10000`.', '']
+          '`results/tables/pilot_abs_mode_K10000.tex`.', '']
     with open(p('results', 'k10000_summary.md'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(L) + '\n')
     print('\n'.join(L).encode('ascii', 'replace').decode())
@@ -351,13 +351,11 @@ def summary(J_abs, C):
 
 def main():
     os.makedirs(p('figures'), exist_ok=True)
-    rows = [r for r in load('[zr]*_seed*.jsonl') if r.get('method') in METHODS and r.get('method2', METHODS[0]) in METHODS]
-    zero_vs_random_figure(rows, K)
     C = cross_jaccard()
     cross_figure(C)
     J_abs = {}
+    patch_figure('random')  # zero corruption: results/tables/ablation_patch_vs_zero_K10000_zero.tex
     for c in ('zero', 'random'):
-        patch_figure(c)
         J_abs[c] = abs_jaccard(c)
         abs_figure(c, J_abs[c])
     summary(J_abs, C)

@@ -4,8 +4,8 @@ Scripted version of the SALSA-CLRS circuit experiments of `../salsa-clrs_*.ipynb
 multi-task GINE model (`../checkpoints/model_in_progress_199_seed_{seed}.pt`) under `zero` and `random` corruption.
 The model, computation graph, data and metrics are the notebooks' (`common.py`); scores, circuits and patching are
 MINAR's, plugged into the SALSA-CLRS model by `../SALSACLRSComputationGraph.py`. The paper's SALSA-CLRS circuit
-results and figures come from this pipeline. The notebooks' saved outputs, and the circuit figures in `../figures/`,
-are out of date: they were computed with an earlier version of MINAR's EAP / EAP-IG scores and will be rerun later.
+results and figures come from this pipeline. The notebooks use the same scores and circuits, and their saved
+outputs, and the circuit figures they write to `../figures/`, match these results.
 
 ## Method
 **Computation graph.** Neurons of the GINE processor (`model.processor`): the inputs, the two GINE message MLPs and
@@ -32,7 +32,7 @@ already in the circuit; they are pruned as in MINAR's `Circuit`. Greedy circuits
 order per (seed, corruption, method, task) is cached in `orders/` and the circuit is grown in place over the K grid
 (`MINAR.incremental.IncrementalCircuit`; `verify.py` checks it against `Circuit`). Addition edges are connectors:
 an addition edge is open whenever its destination is in the circuit, does not count towards K, and the weight edges
-behind it compete on their own scores. K and `n_edges` count weight edges only. The top-K and longest-path
+behind it compete on their own scores. K counts weight edges only; `n_edges` (and sparsity and Jaccard) count every circuit edge, connectors included, as the notebooks' `number_of_edges()` does; `n_weight_edges` is the weight-edge count. The top-K and longest-path
 algorithms (`run_circuit_algorithms.py`) use the same convention (`MINAR.incremental.TopKCircuit`,
 `LongestPathCircuit`).
 
@@ -66,9 +66,8 @@ interventions is stored in a `baseline` row per task.
 | `bfs_circuit_formation.py` | the BFS circuit (EAP-IG, zero corruption, K = 10000) applied to every training checkpoint, val accuracy (`salsa-clrs_bfs_performance.ipynb`) | `results/bfs_circuit_formation*`, `figures/bfs_circuit_val_accuracy_seed*` |
 | `benchmark_scoring.py` | scoring time and peak GPU memory per method and \|score\| convention (seed 0, 3 repeats) | `results/timing_seed0.json` |
 | `plot_results.py` | metric-vs-sparsity figures, method / task Jaccard heatmaps, timing figures, `summary.md` | `figures/`, `results/summary.md` |
-| `plot_k10000.py` | K = 10000 comparisons: zero vs random corruption, zero ablation vs patching, \|score\| after summing vs per graph | `figures/*K10000*`, `figures/zero_vs_random_by_method`, `results/k10000_summary.md` |
-| `plot_pilot_per_node.py` | \|score\| after summing / per graph / per node figure | `figures/pilot_abs_mode_K10000` |
-| `plot_algorithms.py` | algorithm comparison, also at matched circuit size | `figures/*algorithms*`, `results/algorithms_zero_summary.md` |
+| `plot_k10000.py` | K = 10000 comparisons: zero vs random corruption, zero ablation vs patching, \|score\| after summing vs per graph | `figures/*K10000*`, `results/k10000_summary.md` |
+| `plot_algorithms.py` | algorithm comparison | `figures/*algorithms*`, `results/algorithms_zero_summary.md` |
 | `make_latex_tables.py` | booktabs tables of four figures | `results/tables/*.tex` |
 | `run_all.sh` | the whole pipeline, stage by stage | `logs/` |
 | `run_k10000_unweighted.sh` | the K = 10000 comparisons (per-graph \|score\|, random corruption, patching, per-node \|score\|) for `TASKS` (default: all seven) | |
@@ -88,7 +87,7 @@ PY=<python> MAXPAR=2 ./run_all.sh all   # or one stage, in this order:
 #   k10000      run_k10000_unweighted.sh: K = 10000 comparisons, all tasks
 #   algorithms  run_circuit_algorithms.py
 #   bfs         bfs_circuit_formation.py
-#   plot        plot_results.py, plot_k10000.py, plot_pilot_per_node.py, plot_algorithms.py,
+#   plot        plot_results.py, plot_k10000.py, plot_algorithms.py,
 #               bfs_circuit_formation.py --plot_only, make_latex_tables.py
 python verify.py; python verify_abs_mode.py; python verify_algorithms.py   # GPU
 python verify_connectors.py; python verify_patching.py                    # CPU (verify_patching --device cuda: GPU)
@@ -102,10 +101,10 @@ memory), and evaluating the circuits of all methods at one (task, K) about 15 s.
   mean over tasks, K and seeds, and the timing table.
 - `results/k10000_summary.md`: at K = 10000, zero vs random corruption, zero ablation vs patching, |score| after
   summing vs per graph (and per node, from `results/pilot_per_node.md`), with seed-paired differences.
-- `results/algorithms_zero_summary.md`: greedy vs top-K vs longest path, at the same K and at matched circuit size.
+- `results/algorithms_zero_summary.md`: greedy vs top-K vs longest path at the same K.
 - `results/bfs_circuit_formation.md`: the BFS circuit over training.
 - `results/tables/*.tex`: `pilot_abs_mode_K10000`, `timing_abs_modes`, `ablation_patch_vs_zero_K10000_zero`,
-  `zero_vs_random_by_method`.
+  `zero_vs_random_by_method` (these comparisons have no figure).
 - `figures/`: seed means (min–max band over seeds); `figures/per_seed/`: single seeds.
 
 BFS circuit over training (`bfs_circuit_formation.py`): the phase-change lines of each figure are that seed's own

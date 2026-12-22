@@ -1,10 +1,10 @@
 '''
-LaTeX tables (booktabs) for four figures, from the same data and helpers the figures use:
+LaTeX tables (booktabs), from the result files through the helpers of plot_k10000.py / plot_results.py:
 
-  pilot_abs_mode_K10000                          plot_pilot_per_node.py
-  timing_abs_modes                               plot_results.timing_abs_figure
-  ablation_patch_vs_zero_K10000_zero             plot_k10000.patch_figure('zero')
-  zero_vs_random_by_method                       plot_results.zero_vs_random_figure
+  pilot_abs_mode_K10000                          |score| after summing / per graph / per node (pilot)
+  timing_abs_modes                               scoring time by |score| convention
+  ablation_patch_vs_zero_K10000_zero             zero-weight ablation vs patching, zero corruption
+  zero_vs_random_by_method                       zero vs random corruption
 
 Task columns are means over seeds; the Mean column is each seed's mean over the 7 tasks, then mean ± SD over
 seeds. Within each metric block the highest value of each column is bold (empty-circuit rows excluded).

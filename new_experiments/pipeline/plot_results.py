@@ -167,11 +167,11 @@ def metric_figures(t, suffix, xlabel_note=''):
 # Jaccard figures
 # ---------------------------------------------------------------------------
 def jaccard_figure(rows, corruption, K=10000):
-    '''Jaccard between the circuits of different methods, per task, at K (mean over seeds).'''
+    '''Weighted Jaccard between the circuits of different methods, per task, at K (mean over seeds).'''
     J = defaultdict(list)
     for r in rows:
         if r['type'] == 'jaccard' and r['corruption'] == corruption and r['K'] == K:
-            J[(r['task'], r['method'], r['method2'])].append(r['jaccard'])
+            J[(r['task'], r['method'], r['method2'])].append(r['weighted_jaccard'])
     if not J:
         return
     matrices = []
@@ -183,7 +183,7 @@ def jaccard_figure(rows, corruption, K=10000):
                 M[i, j] = 1.0 if i == j else (np.mean(v) if v else np.nan)
         matrices.append(M)
     fig, axes = plt.subplots(1, len(algorithms), figsize=(3.4 * len(algorithms), 3.4), sharey=True)
-    heatmap_row(fig, axes, matrices, [TITLES[t] for t in algorithms], [LABEL[m] for m in METHODS], 'Jaccard Index',
+    heatmap_row(fig, axes, matrices, [TITLES[t] for t in algorithms], [LABEL[m] for m in METHODS], 'Weighted Jaccard Index',
                 fraction=.03)
     save(fig, f'jaccard_methods_K={K}_{corruption}')
 
@@ -201,7 +201,8 @@ def task_jaccard_matrix(rows, method, K, field):
 def task_jaccard_figures(corruption, K_plot=10000):
     '''
     Notebook cell 6: weighted Jaccard between task circuits at K_plot, one panel per method (mean over seeds
-    and per seed). Notebook cell 7: Jaccard between task circuits for every method (rows) and K (columns).
+    and per seed). Notebook cell 7 (weighted here, as
+    every Jaccard figure): task circuits for every method (rows) and K (columns).
     '''
     rows = load(f'task_jaccard_{corruption}_seed*.jsonl')
     if not rows:
@@ -218,19 +219,19 @@ def task_jaccard_figures(corruption, K_plot=10000):
     for suffix, rs in [('', rows)] + [(f'_seed{s}', [r for r in rows if r['seed'] == s]) for s in seeds]:
         fig, axes = plt.subplots(len(methods), len(Ks), figsize=(5 * len(Ks), 4 * len(methods)), sharey=True,
                                  sharex=True, squeeze=False)
-        heatmap_row(fig, axes, [task_jaccard_matrix(rs, m, K, 'jaccard') for m in methods for K in Ks],
-                    [f'{LABEL[m]}, K={K}' for m in methods for K in Ks], ticks, 'Jaccard Index', fraction=.05)
+        heatmap_row(fig, axes, [task_jaccard_matrix(rs, m, K, 'weighted_jaccard') for m in methods for K in Ks],
+                    [f'{LABEL[m]}, K={K}' for m in methods for K in Ks], ticks, 'Weighted Jaccard Index', fraction=.05)
         save(fig, f'jaccard_tasks_all_K_{corruption}{suffix}')
 
 
 def cross_figure():
-    '''Jaccard between the zero- and random-corruption circuits of the same method (mean over seeds).'''
+    '''Weighted Jaccard between the zero- and random-corruption circuits of the same method (mean over seeds).'''
     rows = load('cross_seed*.jsonl')
     if not rows:
         return
     C = defaultdict(lambda: defaultdict(list))
     for r in rows:
-        C[(r['task'], r['method'])][r['K']].append(r['jaccard'])
+        C[(r['task'], r['method'])][r['K']].append(r['weighted_jaccard'])
     fig, axes = plt.subplots(1, len(algorithms), figsize=(2.5 * len(algorithms), 2.5), sharey=True,
                              constrained_layout=True)
     for i, (ax, task) in enumerate(zip(axes, algorithms)):
@@ -244,53 +245,15 @@ def cross_figure():
         ax.set_title(TITLES[task])
         ax.ticklabel_format(axis='x', style='sci', scilimits=(3, 3))
         if i == 0:
-            ax.set_ylabel('Jaccard Index\n(zero vs random)')
+            ax.set_ylabel('Weighted Jaccard\n(zero vs random)')
     fig.text(0.5, -0.05, 'K (edges)', ha='center', va='center')
     legend_below(fig, axes, -0.3)
     save(fig, 'jaccard_zero_vs_random')
 
 
 # ---------------------------------------------------------------------------
-# Corruption comparison and timing
+# Timing
 # ---------------------------------------------------------------------------
-def zero_vs_random_figure(rows, K=10000):
-    tz, tr = table(rows, 'zero'), table(rows, 'random')
-    if not tr:
-        return
-    fields = [('char_score', 'Characterization\nScore'), ('fid_circuit', r'1 - Fid$^-$'), ('fid_ablate', r'Fid$^+$')]
-    fig, axes = plt.subplots(len(fields), len(algorithms), figsize=(2.5 * len(algorithms), 3.25 * len(fields)), sharex=True,
-                             sharey=True, squeeze=False, constrained_layout=True)
-    width = 0.38
-    for row, (field, ylabel) in enumerate(fields):
-        for col, task in enumerate(algorithms):
-            ax = axes[row, col]
-            for k, (t, name, alpha) in enumerate([(tz, 'Zero corruption', 1.0), (tr, 'Random corruption', 0.45)]):
-                vals, errs = [], []
-                for m in METHODS:
-                    v = [r[field] for r in t.get((task, m), {}).get(K, [])]
-                    v = [1 - x for x in v] if field == 'fid_circuit' else v
-                    vals.append(np.mean(v) if v else np.nan)
-                    errs.append([np.mean(v) - min(v), max(v) - np.mean(v)] if v else [0, 0])
-                xs = np.arange(len(METHODS)) + (k - 0.5) * width
-                ax.bar(xs, vals, width, color=[STYLE[m][0] for m in METHODS], alpha=alpha,
-                       hatch=None if k == 0 else '//', edgecolor='white', linewidth=0.5,
-                       yerr=np.array(errs).T, error_kw={'lw': 0.8})
-            ax.set_xticks(range(len(METHODS)))
-            ax.set_xticklabels([LABEL[m] for m in METHODS], rotation=45, ha='right')
-            ax.set_ylim(0, 1)
-            ax.grid(axis='y', alpha=0.3)
-            if row == 0:
-                ax.set_title(TITLES[task])
-            if col == 0:
-                ax.set_ylabel(ylabel)
-    handles = [plt.Rectangle((0, 0), 1, 1, facecolor='gray'),
-               plt.Rectangle((0, 0), 1, 1, facecolor='gray', alpha=0.45, hatch='//', edgecolor='white')]
-    fig.legend(handles, ['Zero corruption', 'Random corruption'], loc='lower center', ncol=2,
-               bbox_to_anchor=(0.5, -0.08))
-    fig.text(0.5, -0.1, f'K = {K}; mean and range over seeds', ha='center', va='center', fontsize=12)
-    save(fig, 'zero_vs_random_by_method')
-
-
 def load_timing():
     files = sorted(glob.glob(p('results', 'timing_seed*.json')))
     return [json.load(open(f)) for f in files]
@@ -331,52 +294,6 @@ def timing_figure(timings, name='timing'):
         ax.set_ylabel('Seconds per circuit')
         ax.grid(alpha=0.3)
         ax.legend(fontsize=10)
-    save(fig, name)
-
-
-ABS_MODES = [('', 'after\nsum', 1.0), ('-per_sample', 'per\ngraph', 0.6), ('-per_node', 'per\nnode', 0.3)]
-
-
-def timing_abs_figure(timings, name='timing_abs_modes'):
-    '''Total scoring time over all tasks: score method (group, color) x |score| convention (bar, tint + tick
-    label). Bar = sum of per-task medians; error bar = sum of per-task min / max over repeats.'''
-    if not timings:
-        return
-    T = timings[0]
-    base = ['weight_grad', 'EAP', 'EAP-IG']
-    tasks = [t for t in algorithms if any(r['task'] == t for r in T['scoring'])]
-
-    def total(m, key):
-        rs = [next(r for r in T['scoring'] if r['task'] == t and r['method'] == m) for t in tasks]
-        return sum(key(r) for r in rs)
-
-    fig, ax = plt.subplots(figsize=(7, 4.8), constrained_layout=True)
-    width, gap = 0.8, 1.0
-    xs, labels = [], []
-    for g, b in enumerate(base):
-        color = STYLE[b][0]
-        for k, (suffix, label, alpha) in enumerate(ABS_MODES):
-            m = b + suffix
-            x = g * (len(ABS_MODES) + gap) + k
-            med = total(m, lambda r: r['median_s'])
-            lo, hi = total(m, lambda r: min(r['times_s'])), total(m, lambda r: max(r['times_s']))
-            ax.bar(x, med, width, color=color, alpha=alpha, edgecolor=color, linewidth=1.2,
-                   yerr=[[med - lo], [hi - med]], error_kw={'lw': 0.8, 'capsize': 2, 'ecolor': 'black'})
-            ax.annotate(f'{med:.0f} s' if med >= 100 else f'{med:.1f} s', (x, hi * 1.08), ha='center',
-                        va='bottom', fontsize=10)
-            xs.append(x)
-            labels.append(label)
-        ax.text(g * (len(ABS_MODES) + gap) + (len(ABS_MODES) - 1) / 2, -0.2, LABEL[b],
-                transform=ax.get_xaxis_transform(), ha='center', va='top', color=color, fontweight='bold')
-    ax.set_xticks(xs)
-    ax.set_xticklabels(labels, fontsize=10)
-    ax.set_yscale('log')
-    ax.set_ylim(top=ax.get_ylim()[1] * 2)
-    ax.set_ylabel(f'Total seconds,\nall {len(tasks)} tasks')
-    ax.grid(axis='y', alpha=0.3)
-    ax.set_axisbelow(True)
-    for sp in ('top', 'right'):
-        ax.spines[sp].set_visible(False)
     save(fig, name)
 
 
@@ -469,11 +386,9 @@ def main():
         jaccard_figure(rows, corruption)
         task_jaccard_figures(corruption)
     if {'zero', 'random'} <= set(args.corruptions):
-        zero_vs_random_figure(rows)
         cross_figure()
     timings = load_timing()
     timing_figure(timings)
-    timing_abs_figure(timings)
     summary(rows, timings)
 
 

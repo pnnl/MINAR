@@ -6,7 +6,7 @@
 #   3. corrupted-activation patching, both corruptions
 #   4. |score| per node (pilot_per_node.py, zero corruption, seeds 0-2; cached per-node scores)
 # for TASKS (default: all seven tasks). Needs the scores of score_salsa_clrs.py (both abs modes); figures and
-# tables come from plot_k10000.py, plot_pilot_per_node.py and make_latex_tables.py (run_all.sh plot).
+# tables come from plot_k10000.py and make_latex_tables.py (run_all.sh plot).
 # Rows already present are skipped (run_circuits.py resumes).
 # Usage: PY=<python> MAXPAR=2 [TASKS="bfs dfs ..."] ./run_k10000_unweighted.sh
 {  # parsed as a whole before running, so editing the file mid-run cannot change a running pipeline
