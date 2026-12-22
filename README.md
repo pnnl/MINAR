@@ -1,6 +1,6 @@
 # MINAR: Mechanistic Interpretability for Neural Algorithmic Reasoning
 
-This contains the code for the paper MINAR: Mechanistic Interpretability for Neural Algorithmic Reasoning.
+This contains the code for the ICLR 2027 paper MINAR: Mechanistic Interpretability for Neural Algorithmic Reasoning.
 
 ## Setup
 The code was developed and tested with Python 3.12.3, PyTorch 2.7.1 (CUDA 11.8) and PyTorch Geometric 2.7.0. Create the environment with
@@ -52,15 +52,15 @@ Data generation is in `bellman_ford_experiments/data`. Each Bellman-Ford subfold
 
 ### SALSA-CLRS
 The SALSA-CLRS experiments are in the folder `new_experiments`.
-1. Data for BFS, DFS, Dijkstra's algorithm and Prim's MST are from SALSA-CLRS (https://arxiv.org/abs/2309.12253).
-2. `generate_new_salsa_clrs_data.py` generates the data for Bellman-Ford, Articulation Points and Bridges.
+1. Data for BFS, DFS, Dijkstra's algorithm and Prim's MST are from SALSA-CLRS (Minder et al., 2023; https://arxiv.org/abs/2309.12253).
+2. `generate_new_salsa_clrs_data.py` generates the data for Bellman-Ford, Articulation Points and Bridges using code from the SALSA-CLRS codebase (https://github.com/jkminder/SALSA-CLRS).
 3. `generate_corrupted_data.py` generates the clean and corrupted data.
 4. `train_salsa_clrs_distributed_l1_schedule.py` trains the model. It assumes 7 GPUs for multi-GPU parallel training.
 5. `salsa_clrs_plots.ipynb` plots the model's training progress.
 6. The circuit results in the paper come from `new_experiments/pipeline/` (see its `README.md`). The circuit notebooks `salsa-clrs_circuits.ipynb`, `salsa-clrs_bfs_performance.ipynb`, `salsa-clrs_ablations.ipynb` and `salsa-clrs_circuits_corruptions.ipynb` cover the same experiments interactively.
 
 ### Sequence alignment
-The folder `sequence_alignment_experiments` contains code to reproduce the blow-up and model editing in Section 7. This is co-located with code from the Learning on Graphs 2026 extended abstract "Linear Tropical Neural Lagorithmic Reasoning" (He, et al.) to provide data generation, model code, and training scripts. We also provide the  zipped model checkpoints to ensure the experiment in the paper can be reproduced exactly. For additional details, see `sequence_alignment_experiments/README.md`.
+The folder `sequence_alignment_experiments` contains code to reproduce the blow-up and model editing in Section 7. This is co-located with code from the Learning on Graphs 2026 extended abstract "Linear Tropical Neural Lagorithmic Reasoning" (He, et al.) to provide data generation, model code, and training scripts. We also provide the zipped model checkpoints to ensure the experiment in the paper can be reproduced exactly. For additional details, see `sequence_alignment_experiments/README.md`.
 
 ### DISCLAIMER
 This material was prepared as an account of work sponsored by an agency of the
