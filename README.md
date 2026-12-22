@@ -15,15 +15,9 @@ conda activate minar
 ## Where the paper's results come from
 **The figures, tables and numbers in the paper are produced by the scripts** in the folders below, each documented in its own `README.md`. Each script writes its results and figures next to it.
 
-**The circuit notebooks are out of date.** These notebooks still hold outputs computed with an earlier version of MINAR's EAP / EAP-IG scores, and some reuse cached results from that version:
-- `bellman_ford_experiments/*/circuits_*.ipynb`, `bellman_ford_seeds.ipynb`, `circuit_sizes.ipynb`, `poster_figs.ipynb` and `parallel_seeds.ipynb`;
-- `new_experiments/salsa-clrs_*.ipynb` and `new_experiments/compute_salsa-clrs_circuits.py`.
+The circuit notebooks (`bellman_ford_experiments/*/circuits_*.ipynb`, `bellman_ford_seeds.ipynb`, `circuit_sizes.ipynb`, `poster_figs.ipynb`, `parallel_seeds.ipynb` and `new_experiments/salsa-clrs_*.ipynb`) show the same experiments interactively. They use the same MINAR scores and circuit definitions as the scripts, and their saved outputs match the scripts' results. They write the circuit figures in `bellman_ford_experiments/images/`, `bellman_ford_experiments/dot_files/` and `new_experiments/figures/`.
 
-They are kept for reference and will be rerun in a later update. Until then:
-- Their outputs, and the circuit figures they wrote to `bellman_ford_experiments/images/`, `bellman_ford_experiments/dot_files/` and `new_experiments/figures/`, may differ from the paper.
-- Use the scripts' outputs instead.
-
-The data-generation, training and training-curve notebooks do not use attribution scores and are current. These are `generate_data.ipynb`, `train_gnn_*.ipynb`, `*_plots.ipynb` and `salsa_clrs_plots.ipynb`.
+`bellman_ford_experiments/old/` holds the no-self-loops Bellman-Ford notebooks, shown in the paper's appendix as results from an earlier version of this work. They import a copy of MINAR as of that version (`bellman_ford_experiments/old/MINAR/`, commit `72d21b1`) and do not reproduce with the current `MINAR/`.
 
 | Folder | Contents | Results and figures |
 |---|---|---|
@@ -32,7 +26,8 @@ The data-generation, training and training-curve notebooks do not use attributio
 | `bellman_ford_experiments/bellman_ford_and_bfs/post_rebuttal/` | parallel Bellman-Ford + BFS model: joint-loss circuits, per-output circuits and their union, circuit training curves | `results/`, `figures/` |
 | `new_experiments/pipeline/` | SALSA-CLRS circuits for seeds 0–2 under zero and random corruption: K sweeps, circuit algorithms, patching vs zero ablation, scoring time, BFS circuit formation | `results/` (including `results/tables/*.tex`), `figures/` |
 | `sequence_alignment_experiments/` | Needleman-Wunsch DPGNN: out-of-distribution blow-ups fixed by editing attribution circuits, with the DPGNN training code, checkpoints (`checkpoints/dpgnn_nw.zip`) and data (`data/alignments.zip`) | `results/`, `figures/` |
-| `bellman_ford_experiments/tex_files/` | TikZ circuit drawings. `parallel_circuit_eap_union.tex` is the union of the per-output circuits from `bellman_ford_and_bfs/post_rebuttal`. | |
+| `bellman_ford_experiments/tex_files/` | TikZ circuit drawings. `parallel_circuit.tex` is the union of the per-output circuits from `bellman_ford_and_bfs/post_rebuttal`. | |
+| `bellman_ford_experiments/old/` | no-self-loops Bellman-Ford notebooks with the earlier MINAR they use (appendix) | `../images/no_self_loop*` |
 
 ## MINAR library
 `MINAR/` builds neuron-level computation graphs of GNNs, scores their edges, and extracts circuits.
@@ -62,7 +57,7 @@ The SALSA-CLRS experiments are in the folder `new_experiments`.
 3. `generate_corrupted_data.py` generates the clean and corrupted data.
 4. `train_salsa_clrs_distributed_l1_schedule.py` trains the model. It assumes 7 GPUs for multi-GPU parallel training.
 5. `salsa_clrs_plots.ipynb` plots the model's training progress.
-6. The circuit results in the paper come from `new_experiments/pipeline/` (see its `README.md`). The out-of-date circuit notebooks `salsa-clrs_circuits.ipynb`, `salsa-clrs_bfs_performance.ipynb`, `salsa-clrs_ablations.ipynb` and `salsa-clrs_circuits_corruptions.ipynb` cover the same experiments interactively.
+6. The circuit results in the paper come from `new_experiments/pipeline/` (see its `README.md`). The circuit notebooks `salsa-clrs_circuits.ipynb`, `salsa-clrs_bfs_performance.ipynb`, `salsa-clrs_ablations.ipynb` and `salsa-clrs_circuits_corruptions.ipynb` cover the same experiments interactively.
 
 ### Sequence alignment
 See `sequence_alignment_experiments/README.md`.
