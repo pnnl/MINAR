@@ -1,9 +1,16 @@
-\begin{tikzpicture}[>=latex',line join=bevel,every path/.style={line width=2pt}]
+% Parallel BF+BFS model, seed 0: union of the per-output circuits found with the EAP / EAP-IG
+% scores (identical for both): SP circuit grown from y^SP (K = 13) and BFS circuit grown from y^BFS (K = 12), 15 edges.
+% Produced by bellman_ford_and_bfs/post_rebuttal/per_output.py and bellman_ford_and_bfs/circuits_parallel.ipynb.
+% Edge colour = weight, coolwarm (max |w| = 1.483).
+% Edge membership styles: set sponly / bfsonly to e.g. dashed / dotted to show which per-output circuit an edge
+% belongs to (default: all solid).
+\begin{tikzpicture}[>=latex',line join=bevel,every path/.style={line width=2pt},
+                    sponly/.style={}, bfsonly/.style={}]
 %%
 
   \node (edge_weight) at (2,12) [draw,rectangle,rounded corners,line width=1pt] {$w_{uv}$};
   \node (x_sp) at (0,12) [draw,rectangle,rounded corners,line width=1pt] {$x^{\mathrm{SP}}$};
-  
+
   \node (convs*0*agg_mlp*lins*0*30) at (0,10.5) [draw,rectangle,rounded corners,line width=1pt,fill=aggcolor] {$f_{\Agg}^{(0;0;30)}$};
   \node (convs*0*agg_mlp*lins*1*27) at (0,9) [draw,rectangle,rounded corners,line width=1pt,fill=aggcolor] {$f_{\Agg}^{(0;1;27)}$};
   \node (convs*0*up_mlp*lins*0*8) at (0,7.5) [draw,rectangle,rounded corners,line width=1pt,fill=upcolor] {$f_{\Up}^{(0;0;8)}$};
@@ -11,10 +18,12 @@
   \node (convs*1*agg_mlp*lins*0*11) at (0,4.5) [draw,rectangle,rounded corners,line width=1pt,fill=aggcolor] {$f_{\Agg}^{(1;0;11)}$};
   \node (convs*1*agg_mlp*lins*1*42) at (0,3) [draw,rectangle,rounded corners,line width=1pt,fill=aggcolor] {$f_{\Agg}^{(1;1;42)}$};
   \node (convs*1*up_mlp*lins*0*58) at (0,1.5) [draw,rectangle,rounded corners,line width=1pt,fill=upcolor] {$f_{\Up}^{(1;0;58)}$};
-    
+  \node (convs*1*up_mlp*lins*0*14) at (2.4,1.5) [draw,rectangle,rounded corners,line width=1pt,fill=upcolor] {$f_{\Up}^{(1;0;14)}$};
+
   \node (output_sp) at (0,0) [draw,rectangle,rounded corners,line width=1pt] {$\hat{y}^{\mathrm{SP}}$};
   \node (output_bfs) at (1.5,0) [draw,rectangle,rounded corners,line width=1pt] {$\hat{y}^{\mathrm{BFS}}$};
 
+  % edges of parallel_circuit.tex
   \definecolor{strokecolor}{rgb}{0.96,0.76,0.67};
   \draw [strokecolor,->] (edge_weight) ..controls (2,6).. (convs*1*agg_mlp*lins*0*11);
   \definecolor{strokecolor}{rgb}{0.92,0.83,0.78};
@@ -28,14 +37,24 @@
   \definecolor{strokecolor}{rgb}{0.71,0.02,0.15};
   \draw [strokecolor,->] (convs*1*agg_mlp*lins*1*42) -- (convs*1*up_mlp*lins*0*58);
   \definecolor{strokecolor}{rgb}{0.75,0.83,0.96};
-  \draw [strokecolor,->] (convs*1*up_mlp*lins*0*58) -- (output_bfs);
+  \draw [strokecolor,->,bfsonly] (convs*1*up_mlp*lins*0*58) -- (output_bfs);
   \definecolor{strokecolor}{rgb}{0.84,0.31,0.26};
-  \draw [strokecolor,->] (convs*1*up_mlp*lins*0*58) -- (output_sp);
+  \draw [strokecolor,->,sponly] (convs*1*up_mlp*lins*0*58) -- (output_sp);
   \definecolor{strokecolor}{rgb}{0.71,0.02,0.15};
   \draw [strokecolor,->] (convs*1*agg_mlp*lins*0*11) -- (convs*1*agg_mlp*lins*1*42);
   \definecolor{strokecolor}{rgb}{0.82,0.29,0.25};
   \draw [strokecolor,->] (convs*0*agg_mlp*lins*1*27) -- (convs*0*up_mlp*lins*0*8);
   \definecolor{strokecolor}{rgb}{0.82,0.29,0.25};
   \draw [strokecolor,->] (convs*0*agg_mlp*lins*0*30) -- (convs*0*agg_mlp*lins*1*27);
+
+  % edges added by the fixed EAP / EAP-IG union
+  \definecolor{strokecolor}{rgb}{0.91,0.84,0.81};  % w = 0.125
+  \draw [strokecolor,->] (convs*0*up_mlp*lins*1*1.east) ..controls (2.4,5.6).. (convs*1*up_mlp*lins*0*14.north);
+  \definecolor{strokecolor}{rgb}{0.86,0.87,0.87};  % residual, w = -0.0015
+  \draw [strokecolor,->,sponly] (convs*0*up_mlp*lins*1*1.south west) ..controls (-1.2,4.5) and (-1.2,2.5).. (convs*1*up_mlp*lins*0*58.north west);
+  \definecolor{strokecolor}{rgb}{0.87,0.86,0.86};  % w = 0.015
+  \draw [strokecolor,->,sponly] (convs*1*up_mlp*lins*0*14.east) ..controls (3.4,-1.2) and (0,-1.2).. (output_sp.south);
+  \definecolor{strokecolor}{rgb}{0.90,0.84,0.81};  % w = 0.111
+  \draw [strokecolor,->,bfsonly] (convs*1*up_mlp*lins*0*14) -- (output_bfs);
 %
 \end{tikzpicture}
